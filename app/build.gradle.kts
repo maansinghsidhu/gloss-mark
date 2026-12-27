@@ -9,11 +9,12 @@ plugins {
 }
 
 val keystorePropsFile = rootProject.file("keystore.properties")
-val keystoreProps = Properties().apply {
-    if (keystorePropsFile.exists()) {
-        keystorePropsFile.inputStream().use { load(it) }
+val keystoreProps =
+    Properties().apply {
+        if (keystorePropsFile.exists()) {
+            keystorePropsFile.inputStream().use { load(it) }
+        }
     }
-}
 
 fun resolveSigningFile(rawPath: String?): File? {
     if (rawPath.isNullOrBlank()) return null
@@ -24,15 +25,19 @@ fun resolveSigningFile(rawPath: String?): File? {
     return null
 }
 
-val releaseStoreFile = resolveSigningFile(
-    System.getenv("PLAY_KEYSTORE_PATH") ?: keystoreProps.getProperty("storeFile"),
-)
-val releaseStorePassword = System.getenv("PLAY_KEYSTORE_PASSWORD")
-    ?: keystoreProps.getProperty("storePassword")
-val releaseKeyAlias = System.getenv("PLAY_KEY_ALIAS")
-    ?: keystoreProps.getProperty("keyAlias")
-val releaseKeyPassword = System.getenv("PLAY_KEY_PASSWORD")
-    ?: keystoreProps.getProperty("keyPassword")
+val releaseStoreFile =
+    resolveSigningFile(
+        System.getenv("PLAY_KEYSTORE_PATH") ?: keystoreProps.getProperty("storeFile"),
+    )
+val releaseStorePassword =
+    System.getenv("PLAY_KEYSTORE_PASSWORD")
+        ?: keystoreProps.getProperty("storePassword")
+val releaseKeyAlias =
+    System.getenv("PLAY_KEY_ALIAS")
+        ?: keystoreProps.getProperty("keyAlias")
+val releaseKeyPassword =
+    System.getenv("PLAY_KEY_PASSWORD")
+        ?: keystoreProps.getProperty("keyPassword")
 
 android {
     namespace = "com.northfield.glossmark"
@@ -116,11 +121,12 @@ android {
         abortOnError = true
         warningsAsErrors = false
         checkReleaseBuilds = false
-        disable += setOf(
-            "GradleDependency",
-            "AndroidGradlePluginVersion",
-            "NewerVersionAvailable",
-        )
+        disable +=
+            setOf(
+                "GradleDependency",
+                "AndroidGradlePluginVersion",
+                "NewerVersionAvailable",
+            )
     }
 
     testOptions {
@@ -158,6 +164,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.guava.android)
 
     implementation(libs.androidx.camera.core)
     implementation(libs.androidx.camera.camera2)

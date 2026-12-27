@@ -194,7 +194,7 @@ class PlayBillingRepository(
         if (!runCatching { billingClient.isReady }.getOrDefault(false) || details == null) {
             _entitlementState.update {
                 it.copy(
-                    statusMessage = "Google Play store products are only active on Play-installed builds. Use Pro Preview in debug builds to test Pro tools.",
+                    statusMessage = "Play Store billing unavailable. Use Debug Pro Preview to test Pro tools.",
                 )
             }
             return
@@ -300,21 +300,11 @@ class PlayBillingRepository(
 
         purchases.forEach { purchase ->
             val matchingProduct = purchase.products.firstOrNull { it in validProIds }
-            if (matchingProduct != null) {
-                when (purchase.purchaseState) {
-                    Purchase.PurchaseState.PURCHASED -> {
-                        foundPurchasedId = matchingProduct
-                        if (!purchase.isAcknowledged) {
-                            val ackParams = AcknowledgePurchaseParams.newBuilder()
-                                .setPurchaseToken(purchase.purchaseToken)
-                                .build()
-                            billingClient.acknowledgePurchase(ackParams) { }
-                        }
-                    }
-                    Purchase.PurchaseState.PENDING -> {
-                        hasPending = true
-                    }
-                }
+            if (matchingProduct != null && purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
+                foundPurchasedId = matchingProduct
+                acknowledgeIfNeeded(purchase)
+            } else if (matchingProduct != null && purchase.purchaseState == Purchase.PurchaseState.PENDING) {
+                hasPending = true
             }
         }
 
@@ -332,6 +322,15 @@ class PlayBillingRepository(
             )
         }
         recomputeEntitlement()
+    }
+
+    private fun acknowledgeIfNeeded(purchase: Purchase) {
+        if (!purchase.isAcknowledged) {
+            val ackParams = AcknowledgePurchaseParams.newBuilder()
+                .setPurchaseToken(purchase.purchaseToken)
+                .build()
+            billingClient.acknowledgePurchase(ackParams) { }
+        }
     }
 
     private fun refreshOffers() {

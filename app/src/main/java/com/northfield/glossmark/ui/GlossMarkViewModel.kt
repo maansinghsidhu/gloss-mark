@@ -33,6 +33,7 @@ import com.northfield.glossmark.domain.PanelReading
 import com.northfield.glossmark.domain.PricingEngine
 import com.northfield.glossmark.domain.QuoteAddOn
 import com.northfield.glossmark.domain.QuoteBreakdown
+import com.northfield.glossmark.domain.QuoteConfig
 import com.northfield.glossmark.domain.VehicleBodyStyle
 import com.northfield.glossmark.domain.VehicleInspection
 import com.northfield.glossmark.domain.VehicleZone
@@ -62,6 +63,51 @@ data class GlossMarkUiState(
     val snackbarMessage: String? = null,
 )
 
+sealed interface GlossMarkAction {
+    data class SelectZone(val zone: VehicleZone, val normX: Float, val normY: Float) : GlossMarkAction
+    data class SetPinDropMode(val type: DefectType?) : GlossMarkAction
+    data class AddPin(
+        val zone: VehicleZone? = null,
+        val type: DefectType,
+        val normX: Float = 0.5f,
+        val normY: Float = 0.5f,
+    ) : GlossMarkAction
+    data class RemovePin(val pinId: String) : GlossMarkAction
+    data class UpdateDepth(val depthMils: Double) : GlossMarkAction
+    data object ToggleDepthUnit : GlossMarkAction
+    data class SetThemeMode(val mode: ThemeMode) : GlossMarkAction
+    data class SetDynamicColor(val enabled: Boolean) : GlossMarkAction
+    data class UpdateVehicle(val title: String, val style: VehicleBodyStyle, val client: String, val plate: String) : GlossMarkAction
+    data class SelectTier(val tier: PackageTier) : GlossMarkAction
+    data class UpdateSku(val sku: CeramicSku) : GlossMarkAction
+    data class UpdateHourlyRate(val rateUsd: Double) : GlossMarkAction
+    data class UpdateHoursOverride(val hours: Double?) : GlossMarkAction
+    data class UpdateCeramicMargin(val marginPercent: Double) : GlossMarkAction
+    data class ToggleAddOn(val addOn: QuoteAddOn) : GlossMarkAction
+    data class CreateWalkaround(val title: String, val style: VehicleBodyStyle, val client: String) : GlossMarkAction
+    data class SelectWalkaround(val id: String) : GlossMarkAction
+    data class DeleteWalkaround(val id: String) : GlossMarkAction
+    data class SetPhotos(val uris: List<Uri>) : GlossMarkAction
+    data class AddPhoto(val uri: Uri) : GlossMarkAction
+    data object RunAiAnalysis : GlossMarkAction
+    data class ApplyAiToQuote(val analysis: AiWalkaroundAnalysis) : GlossMarkAction
+    data object OpenCsvPreview : GlossMarkAction
+    data object CloseCsvPreview : GlossMarkAction
+    data class AddSignatureStroke(val stroke: SignatureStroke) : GlossMarkAction
+    data object ClearSignature : GlossMarkAction
+    data class ImportBackup(val rawJson: String) : GlossMarkAction
+    data class SaveShopProfile(val shopName: String, val techName: String, val hourlyRateUsd: Double) : GlossMarkAction
+    data class SaveLaborMatrix(val matrix: LaborRateMatrix) : GlossMarkAction
+    data class LaunchPurchase(val activity: Activity, val plan: ProPlanTier) : GlossMarkAction
+    data object RestorePurchases : GlossMarkAction
+    data class SetProPreview(val enabled: Boolean) : GlossMarkAction
+    data class SignInGoogle(val activity: Activity) : GlossMarkAction
+    data object SignOutGoogle : GlossMarkAction
+    data object SyncCloud : GlossMarkAction
+    data class ShowMessage(val message: String) : GlossMarkAction
+    data object ClearStatusMessages : GlossMarkAction
+}
+
 class GlossMarkViewModel(
     private val appContext: Context,
     private val inspectionRepository: InspectionRepository,
@@ -82,10 +128,11 @@ class GlossMarkViewModel(
     val uiState: StateFlow<GlossMarkUiState> = _uiState.asStateFlow()
 
     init {
-        viewModelScope.launch {
-            inspectionRepository.ensureStarterSeeded()
-        }
+        viewModelScope.launch { inspectionRepository.ensureStarterSeeded() }
+        observeCombinedState()
+    }
 
+    private fun observeCombinedState() {
         viewModelScope.launch {
             val baseFlow = combine(
                 inspectionRepository.inspections,
@@ -124,315 +171,80 @@ class GlossMarkViewModel(
                     csvPreviewText = aux.csvPreview,
                     snackbarMessage = snackbar,
                 )
-            }.collect { state ->
-                _uiState.value = state
+            }.collect { _uiState.value = it }
+        }
+    }
+
+    fun onAction(action: GlossMarkAction) {
+        when (action) {
+            is GlossMarkAction.SelectZone -> handleSelectZone(action)
+            is GlossMarkAction.SetPinDropMode -> pinDropTypeFlow.value = action.type
+            is GlossMarkAction.AddPin -> addDefectPin(action.zone ?: selectedZoneFlow.value, action.type, action.normX, action.normY)
+            is GlossMarkAction.RemovePin -> removeDefectPin(action.pinId)
+            is GlossMarkAction.UpdateDepth -> updateDepth(action.depthMils)
+            GlossMarkAction.ToggleDepthUnit -> toggleDepthUnit()
+            is GlossMarkAction.SetThemeMode -> viewModelScope.launch { preferencesRepository.setThemeMode(action.mode) }
+            is GlossMarkAction.SetDynamicColor -> viewModelScope.launch { preferencesRepository.setDynamicColor(action.enabled) }
+            is GlossMarkAction.UpdateVehicle -> updateVehicleMetadata(action)
+            is GlossMarkAction.SelectTier -> updateQuoteConfig {
+                it.copy(tier = action.tier, ceramicSku = action.tier.defaultSku, correctionHoursOverride = null)
+            }
+            is GlossMarkAction.UpdateSku -> updateQuoteConfig { it.copy(ceramicSku = action.sku) }
+            is GlossMarkAction.UpdateHourlyRate -> updateQuoteConfig { it.copy(hourlyRateUsd = action.rateUsd.coerceIn(40.0, 400.0)) }
+            is GlossMarkAction.UpdateHoursOverride -> updateQuoteConfig {
+                it.copy(correctionHoursOverride = action.hours?.coerceIn(1.0, 45.0))
+            }
+            is GlossMarkAction.UpdateCeramicMargin -> updateQuoteConfig {
+                it.copy(ceramicMarginPercent = action.marginPercent.coerceIn(10.0, 88.0))
+            }
+            is GlossMarkAction.ToggleAddOn -> updateQuoteConfig { config ->
+                val next = config.selectedAddOns.toMutableSet().apply { if (!add(action.addOn)) remove(action.addOn) }
+                config.copy(selectedAddOns = next)
+            }
+            is GlossMarkAction.CreateWalkaround -> createWalkaround(action.title, action.style, action.client)
+            is GlossMarkAction.SelectWalkaround -> selectWalkaround(action.id)
+            is GlossMarkAction.DeleteWalkaround -> deleteWalkaround(action.id)
+            is GlossMarkAction.SetPhotos -> capturedPhotosFlow.value = action.uris.take(4)
+            is GlossMarkAction.AddPhoto -> capturedPhotosFlow.update { (it + action.uri).distinct().take(4) }
+            GlossMarkAction.RunAiAnalysis -> runAiDefectAnalysis()
+            is GlossMarkAction.ApplyAiToQuote -> applyAiToQuote(action.analysis)
+            GlossMarkAction.OpenCsvPreview -> openCsvPreview()
+            GlossMarkAction.CloseCsvPreview -> csvPreviewFlow.value = null
+            is GlossMarkAction.AddSignatureStroke -> signatureStrokesFlow.update { it + action.stroke }
+            GlossMarkAction.ClearSignature -> signatureStrokesFlow.value = emptyList()
+            is GlossMarkAction.ImportBackup -> importBackupJson(action.rawJson)
+            is GlossMarkAction.SaveShopProfile -> viewModelScope.launch {
+                preferencesRepository.updateShopProfile(action.shopName, action.techName, action.hourlyRateUsd)
+                snackbarFlow.value = "Studio profile saved."
+            }
+            is GlossMarkAction.SaveLaborMatrix -> viewModelScope.launch {
+                preferencesRepository.updateLaborMatrix(action.matrix)
+                snackbarFlow.value = "Pro labor matrix updated."
+            }
+            is GlossMarkAction.LaunchPurchase -> billingRepository.launchPurchase(action.activity, action.plan)
+            GlossMarkAction.RestorePurchases -> billingRepository.restorePurchases()
+            is GlossMarkAction.SetProPreview -> billingRepository.setDebugPreviewOverride(action.enabled)
+            is GlossMarkAction.SignInGoogle -> viewModelScope.launch { cloudSyncRepository.signInWithGoogle(action.activity) }
+            GlossMarkAction.SignOutGoogle -> viewModelScope.launch { cloudSyncRepository.signOut() }
+            GlossMarkAction.SyncCloud -> viewModelScope.launch { cloudSyncRepository.syncNow() }
+            is GlossMarkAction.ShowMessage -> snackbarFlow.value = action.message
+            GlossMarkAction.ClearStatusMessages -> {
+                snackbarFlow.value = null
+                billingRepository.clearStatusMessage()
+                cloudSyncRepository.clearStatusMessage()
             }
         }
-    }
-
-    fun selectZoneAndMaybeDropPin(
-        zone: VehicleZone,
-        normX: Float,
-        normY: Float,
-    ) {
-        selectedZoneFlow.value = zone
-        val dropType = pinDropTypeFlow.value
-        if (dropType != null) {
-            addDefectPin(zone = zone, type = dropType, normX = normX, normY = normY, note = "")
-        }
-    }
-
-    fun setPinDropMode(type: DefectType?) {
-        pinDropTypeFlow.value = type
-    }
-
-    fun addDefectPin(
-        zone: VehicleZone = selectedZoneFlow.value,
-        type: DefectType,
-        normX: Float = 0.5f,
-        normY: Float = 0.5f,
-        note: String = "",
-    ) {
-        val current = _uiState.value.activeInspection
-        val now = System.currentTimeMillis()
-        val newPin = DefectPin(
-            id = "pin-${UUID.randomUUID().toString().take(8)}",
-            zone = zone,
-            type = type,
-            normX = normX.coerceIn(0.12f, 0.88f),
-            normY = normY.coerceIn(0.12f, 0.88f),
-            note = note.trim().take(120),
-            timestampEpochMs = now,
-        )
-        persistActive(current.copy(defects = current.defects + newPin, updatedEpochMs = now))
-    }
-
-    fun removeDefectPin(pinId: String) {
-        val current = _uiState.value.activeInspection
-        val now = System.currentTimeMillis()
-        persistActive(current.copy(defects = current.defects.filterNot { it.id == pinId }, updatedEpochMs = now))
-    }
-
-    fun updateSelectedZoneDepth(depthMils: Double) {
-        val current = _uiState.value.activeInspection
-        val zone = selectedZoneFlow.value
-        val now = System.currentTimeMillis()
-        val clamped = PaintDepthMath.clampMils(depthMils)
-        val existingNote = current.readings[zone]?.notes.orEmpty()
-        val updatedReadings = current.readings.toMutableMap().apply {
-            put(zone, PanelReading(zone = zone, depthMils = clamped, notes = existingNote, updatedEpochMs = now))
-        }
-        persistActive(current.copy(readings = updatedReadings, updatedEpochMs = now))
-    }
-
-    fun toggleDepthUnit() {
-        viewModelScope.launch {
-            val next = if (_uiState.value.preferences.depthUnit == DepthUnit.MILS) {
-                DepthUnit.MICRONS
-            } else {
-                DepthUnit.MILS
-            }
-            preferencesRepository.setDepthUnit(next)
-        }
-    }
-
-    fun setThemeMode(mode: ThemeMode) {
-        viewModelScope.launch { preferencesRepository.setThemeMode(mode) }
-    }
-
-    fun setDynamicColor(enabled: Boolean) {
-        viewModelScope.launch { preferencesRepository.setDynamicColor(enabled) }
-    }
-
-    fun updateVehicleMetadata(
-        title: String,
-        bodyStyle: VehicleBodyStyle,
-        clientName: String,
-        vinOrPlate: String,
-    ) {
-        val current = _uiState.value.activeInspection
-        val now = System.currentTimeMillis()
-        val matrixRate = if (_uiState.value.entitlement.isProUnlocked) {
-            _uiState.value.preferences.laborMatrix.rateFor(bodyStyle)
-        } else {
-            current.quoteConfig.hourlyRateUsd
-        }
-        persistActive(
-            current.copy(
-                vehicleTitle = title.trim().ifBlank { current.vehicleTitle }.take(100),
-                bodyStyle = bodyStyle,
-                clientName = clientName.trim().take(80),
-                vinOrPlate = vinOrPlate.trim().take(32),
-                quoteConfig = current.quoteConfig.copy(hourlyRateUsd = matrixRate),
-                updatedEpochMs = now,
-            ),
-        )
-    }
-
-    fun selectPackageTier(tier: PackageTier) {
-        val current = _uiState.value.activeInspection
-        val now = System.currentTimeMillis()
-        persistActive(
-            current.copy(
-                quoteConfig = current.quoteConfig.copy(
-                    tier = tier,
-                    ceramicSku = tier.defaultSku,
-                    correctionHoursOverride = null,
-                ),
-                updatedEpochMs = now,
-            ),
-        )
-    }
-
-    fun updateCeramicSku(sku: CeramicSku) {
-        val current = _uiState.value.activeInspection
-        persistActive(
-            current.copy(
-                quoteConfig = current.quoteConfig.copy(ceramicSku = sku),
-                updatedEpochMs = System.currentTimeMillis(),
-            ),
-        )
-    }
-
-    fun updateHourlyRate(rateUsd: Double) {
-        val current = _uiState.value.activeInspection
-        persistActive(
-            current.copy(
-                quoteConfig = current.quoteConfig.copy(hourlyRateUsd = rateUsd.coerceIn(40.0, 400.0)),
-                updatedEpochMs = System.currentTimeMillis(),
-            ),
-        )
-    }
-
-    fun updateCorrectionHoursOverride(hours: Double?) {
-        val current = _uiState.value.activeInspection
-        persistActive(
-            current.copy(
-                quoteConfig = current.quoteConfig.copy(correctionHoursOverride = hours?.coerceIn(1.0, 45.0)),
-                updatedEpochMs = System.currentTimeMillis(),
-            ),
-        )
-    }
-
-    fun updateCeramicMargin(marginPercent: Double) {
-        val current = _uiState.value.activeInspection
-        persistActive(
-            current.copy(
-                quoteConfig = current.quoteConfig.copy(ceramicMarginPercent = marginPercent.coerceIn(10.0, 88.0)),
-                updatedEpochMs = System.currentTimeMillis(),
-            ),
-        )
-    }
-
-    fun toggleAddOn(addOn: QuoteAddOn) {
-        val current = _uiState.value.activeInspection
-        val nextSet = current.quoteConfig.selectedAddOns.toMutableSet().apply {
-            if (!add(addOn)) remove(addOn)
-        }
-        persistActive(
-            current.copy(
-                quoteConfig = current.quoteConfig.copy(selectedAddOns = nextSet),
-                updatedEpochMs = System.currentTimeMillis(),
-            ),
-        )
-    }
-
-    fun createWalkaround(
-        vehicleTitle: String,
-        bodyStyle: VehicleBodyStyle,
-        clientName: String,
-    ) {
-        val now = System.currentTimeMillis()
-        val prefs = _uiState.value.preferences
-        val rate = if (_uiState.value.entitlement.isProUnlocked) {
-            prefs.laborMatrix.rateFor(bodyStyle)
-        } else {
-            prefs.defaultHourlyRateUsd
-        }
-        val created = VehicleInspection(
-            id = "walk-${UUID.randomUUID().toString().take(8)}",
-            vehicleTitle = vehicleTitle.trim().ifBlank { "New ${bodyStyle.displayName}" }.take(100),
-            bodyStyle = bodyStyle,
-            clientName = clientName.trim().take(80),
-            quoteConfig = _uiState.value.activeInspection.quoteConfig.copy(
-                hourlyRateUsd = rate,
-                correctionHoursOverride = null,
-            ),
-            updatedEpochMs = now,
-            createdEpochMs = now,
-        )
-        viewModelScope.launch {
-            inspectionRepository.saveInspection(created)
-            preferencesRepository.setLastActiveInspectionId(created.id)
-            ShortcutSyncManager.updateLastOpenQuoteShortcut(appContext, created.id, created.vehicleTitle)
-        }
-    }
-
-    fun selectWalkaround(id: String) {
-        viewModelScope.launch {
-            preferencesRepository.setLastActiveInspectionId(id)
-            _uiState.value.inspections.firstOrNull { it.id == id }?.let {
-                ShortcutSyncManager.updateLastOpenQuoteShortcut(appContext, it.id, it.vehicleTitle)
-            }
-        }
-    }
-
-    fun deleteWalkaround(id: String) {
-        viewModelScope.launch {
-            inspectionRepository.deleteInspection(id)
-            val remaining = _uiState.value.inspections.filterNot { it.id == id }
-            if (remaining.isEmpty()) {
-                val starter = inspectionRepository.ensureStarterSeeded()
-                preferencesRepository.setLastActiveInspectionId(starter.id)
-            } else if (_uiState.value.activeInspection.id == id) {
-                preferencesRepository.setLastActiveInspectionId(remaining.first().id)
-            }
-            snackbarFlow.value = "Removed walkaround from history."
-        }
-    }
-
-    fun setCapturedPhotos(uris: List<Uri>) {
-        capturedPhotosFlow.value = uris.take(4)
-    }
-
-    fun addCapturedPhoto(uri: Uri) {
-        capturedPhotosFlow.update { existing -> (existing + uri).distinct().take(4) }
-    }
-
-    fun runAiDefectAnalysis() {
-        if (aiAnalyzingFlow.value) return
-        val state = _uiState.value
-        aiAnalyzingFlow.value = true
-        viewModelScope.launch {
-            val result = aiAnalyzer.analyzePhotos(
-                photoUris = state.capturedPhotoUris,
-                inspection = state.activeInspection,
-                selectedZone = state.selectedZone,
-            )
-            val updated = state.activeInspection.copy(
-                aiAnalysis = result,
-                updatedEpochMs = System.currentTimeMillis(),
-            )
-            inspectionRepository.saveInspection(updated)
-            aiAnalyzingFlow.value = false
-        }
-    }
-
-    fun applyAiRecommendationToQuote(analysis: AiWalkaroundAnalysis) {
-        val current = _uiState.value.activeInspection
-        val tier = if (analysis.recommendedStage.contains("1-Step", ignoreCase = true)) {
-            PackageTier.GOOD_ONE_STEP
-        } else {
-            PackageTier.BETTER_TWO_STEP
-        }
-        val now = System.currentTimeMillis()
-        persistActive(
-            current.copy(
-                quoteConfig = current.quoteConfig.copy(
-                    tier = tier,
-                    ceramicSku = tier.defaultSku,
-                    correctionHoursOverride = analysis.estimatedHours,
-                ),
-                updatedEpochMs = now,
-            ),
-        )
-        snackbarFlow.value = "Applied ${tier.shortTitle} (${analysis.estimatedHours} hrs) from AI analysis."
     }
 
     fun buildPlainTextSummary(): String {
         val state = _uiState.value
-        return ExportSanitizer.buildPlainTextSummary(
-            inspection = state.activeInspection,
-            breakdown = state.quoteBreakdown,
-            unit = state.preferences.depthUnit,
-        )
-    }
-
-    fun openCsvPreview() {
-        val state = _uiState.value
-        csvPreviewFlow.value = ExportSanitizer.buildInspectionCsv(
-            inspection = state.activeInspection,
-            breakdown = state.quoteBreakdown,
-            unit = state.preferences.depthUnit,
-        )
-    }
-
-    fun closeCsvPreview() {
-        csvPreviewFlow.value = null
+        return ExportSanitizer.buildPlainTextSummary(state.activeInspection, state.quoteBreakdown, state.preferences.depthUnit)
     }
 
     suspend fun createCsvShareUri(): Uri {
         val state = _uiState.value
-        val csv = ExportSanitizer.buildInspectionCsv(
-            inspection = state.activeInspection,
-            breakdown = state.quoteBreakdown,
-            unit = state.preferences.depthUnit,
-        )
-        return PdfCertificateGenerator.writeCsvToCacheAndGetUri(
-            context = appContext,
-            fileName = "glossmark-inspection-${state.activeInspection.id}.csv",
-            csvContent = csv,
-        )
+        val csv = ExportSanitizer.buildInspectionCsv(state.activeInspection, state.quoteBreakdown, state.preferences.depthUnit)
+        return PdfCertificateGenerator.writeCsvToCacheAndGetUri(appContext, "glossmark-inspection-${state.activeInspection.id}.csv", csv)
     }
 
     suspend fun createPdfCertificateUri(): Uri {
@@ -446,91 +258,160 @@ class GlossMarkViewModel(
         )
     }
 
-    fun addSignatureStroke(stroke: SignatureStroke) {
-        signatureStrokesFlow.update { it + stroke }
-    }
-
-    fun clearSignature() {
-        signatureStrokesFlow.value = emptyList()
-    }
-
     fun exportBackupJson(): String = ExportImportCodec.encodeBackup(_uiState.value.inspections)
 
-    fun importBackupJson(rawJson: String) {
+    private fun handleSelectZone(action: GlossMarkAction.SelectZone) {
+        selectedZoneFlow.value = action.zone
+        val dropType = pinDropTypeFlow.value ?: return
+        addDefectPin(action.zone, dropType, action.normX, action.normY)
+    }
+
+    private fun addDefectPin(zone: VehicleZone, type: DefectType, normX: Float, normY: Float) {
+        val current = _uiState.value.activeInspection
+        val now = System.currentTimeMillis()
+        val pin = DefectPin(
+            id = "pin-${UUID.randomUUID().toString().take(8)}",
+            zone = zone,
+            type = type,
+            normX = normX.coerceIn(0.12f, 0.88f),
+            normY = normY.coerceIn(0.12f, 0.88f),
+            timestampEpochMs = now,
+        )
+        persistActive(current.copy(defects = current.defects + pin, updatedEpochMs = now))
+    }
+
+    private fun removeDefectPin(pinId: String) {
+        val current = _uiState.value.activeInspection
+        persistActive(current.copy(defects = current.defects.filterNot { it.id == pinId }, updatedEpochMs = System.currentTimeMillis()))
+    }
+
+    private fun updateDepth(depthMils: Double) {
+        val current = _uiState.value.activeInspection
+        val zone = selectedZoneFlow.value
+        val now = System.currentTimeMillis()
+        val clamped = PaintDepthMath.clampMils(depthMils)
+        val note = current.readings[zone]?.notes.orEmpty()
+        val updated = current.readings.toMutableMap().apply { put(zone, PanelReading(zone, clamped, note, now)) }
+        persistActive(current.copy(readings = updated, updatedEpochMs = now))
+    }
+
+    private fun toggleDepthUnit() {
+        viewModelScope.launch {
+            val next = if (_uiState.value.preferences.depthUnit == DepthUnit.MILS) DepthUnit.MICRONS else DepthUnit.MILS
+            preferencesRepository.setDepthUnit(next)
+        }
+    }
+
+    private fun updateVehicleMetadata(action: GlossMarkAction.UpdateVehicle) {
+        val current = _uiState.value.activeInspection
+        val rate = if (_uiState.value.entitlement.isProUnlocked) {
+            _uiState.value.preferences.laborMatrix.rateFor(action.style)
+        } else {
+            current.quoteConfig.hourlyRateUsd
+        }
+        persistActive(
+            current.copy(
+                vehicleTitle = action.title.trim().ifBlank { current.vehicleTitle }.take(100),
+                bodyStyle = action.style,
+                clientName = action.client.trim().take(80),
+                vinOrPlate = action.plate.trim().take(32),
+                quoteConfig = current.quoteConfig.copy(hourlyRateUsd = rate),
+                updatedEpochMs = System.currentTimeMillis(),
+            ),
+        )
+    }
+
+    private inline fun updateQuoteConfig(transform: (QuoteConfig) -> QuoteConfig) {
+        val current = _uiState.value.activeInspection
+        persistActive(current.copy(quoteConfig = transform(current.quoteConfig), updatedEpochMs = System.currentTimeMillis()))
+    }
+
+    private fun createWalkaround(title: String, style: VehicleBodyStyle, client: String) {
+        val now = System.currentTimeMillis()
+        val prefs = _uiState.value.preferences
+        val rate = if (_uiState.value.entitlement.isProUnlocked) prefs.laborMatrix.rateFor(style) else prefs.defaultHourlyRateUsd
+        val created = VehicleInspection(
+            id = "walk-${UUID.randomUUID().toString().take(8)}",
+            vehicleTitle = title.trim().ifBlank { "New ${style.displayName}" }.take(100),
+            bodyStyle = style,
+            clientName = client.trim().take(80),
+            quoteConfig = _uiState.value.activeInspection.quoteConfig.copy(hourlyRateUsd = rate, correctionHoursOverride = null),
+            updatedEpochMs = now,
+            createdEpochMs = now,
+        )
+        viewModelScope.launch {
+            inspectionRepository.saveInspection(created)
+            preferencesRepository.setLastActiveInspectionId(created.id)
+            ShortcutSyncManager.updateLastOpenQuoteShortcut(appContext, created.id, created.vehicleTitle)
+        }
+    }
+
+    private fun selectWalkaround(id: String) {
+        viewModelScope.launch {
+            preferencesRepository.setLastActiveInspectionId(id)
+            _uiState.value.inspections.firstOrNull { it.id == id }?.let {
+                ShortcutSyncManager.updateLastOpenQuoteShortcut(appContext, it.id, it.vehicleTitle)
+            }
+        }
+    }
+
+    private fun deleteWalkaround(id: String) {
+        viewModelScope.launch {
+            inspectionRepository.deleteInspection(id)
+            val remaining = _uiState.value.inspections.filterNot { it.id == id }
+            if (remaining.isEmpty()) {
+                val starter = inspectionRepository.ensureStarterSeeded()
+                preferencesRepository.setLastActiveInspectionId(starter.id)
+            } else if (_uiState.value.activeInspection.id == id) {
+                preferencesRepository.setLastActiveInspectionId(remaining.first().id)
+            }
+            snackbarFlow.value = "Removed walkaround from history."
+        }
+    }
+
+    private fun runAiDefectAnalysis() {
+        if (aiAnalyzingFlow.value) return
+        val state = _uiState.value
+        aiAnalyzingFlow.value = true
+        viewModelScope.launch {
+            val result = aiAnalyzer.analyzePhotos(state.capturedPhotoUris, state.activeInspection, state.selectedZone)
+            val updated = state.activeInspection.copy(aiAnalysis = result, updatedEpochMs = System.currentTimeMillis())
+            inspectionRepository.saveInspection(updated)
+            aiAnalyzingFlow.value = false
+        }
+    }
+
+    private fun applyAiToQuote(analysis: AiWalkaroundAnalysis) {
+        val tier = if (analysis.recommendedStage.contains("1-Step", ignoreCase = true)) {
+            PackageTier.GOOD_ONE_STEP
+        } else {
+            PackageTier.BETTER_TWO_STEP
+        }
+        updateQuoteConfig {
+            it.copy(tier = tier, ceramicSku = tier.defaultSku, correctionHoursOverride = analysis.estimatedHours)
+        }
+        snackbarFlow.value = "Applied ${tier.shortTitle} (${analysis.estimatedHours} hrs) from AI analysis."
+    }
+
+    private fun openCsvPreview() {
+        val state = _uiState.value
+        csvPreviewFlow.value = ExportSanitizer.buildInspectionCsv(
+            state.activeInspection,
+            state.quoteBreakdown,
+            state.preferences.depthUnit,
+        )
+    }
+
+    private fun importBackupJson(rawJson: String) {
         viewModelScope.launch {
             ExportImportCodec.decodeBackup(rawJson)
                 .onSuccess { imported ->
                     inspectionRepository.saveAll(imported)
-                    imported.firstOrNull()?.let {
-                        preferencesRepository.setLastActiveInspectionId(it.id)
-                    }
+                    imported.firstOrNull()?.let { preferencesRepository.setLastActiveInspectionId(it.id) }
                     snackbarFlow.value = "Imported ${imported.size} walkaround(s)."
                 }
-                .onFailure { err ->
-                    snackbarFlow.value = err.message ?: "Backup import failed."
-                }
+                .onFailure { snackbarFlow.value = it.message ?: "Backup import failed." }
         }
-    }
-
-    fun updateShopProfile(
-        shopName: String,
-        techName: String,
-        hourlyRateUsd: Double,
-    ) {
-        viewModelScope.launch {
-            preferencesRepository.updateShopProfile(shopName, techName, hourlyRateUsd)
-            snackbarFlow.value = "Studio profile saved."
-        }
-    }
-
-    fun updateLaborMatrix(matrix: LaborRateMatrix) {
-        viewModelScope.launch {
-            preferencesRepository.updateLaborMatrix(matrix)
-            snackbarFlow.value = "Pro labor matrix updated."
-        }
-    }
-
-    fun launchPurchase(
-        activity: Activity,
-        plan: ProPlanTier,
-    ) {
-        billingRepository.launchPurchase(activity, plan)
-    }
-
-    fun restorePurchases() {
-        billingRepository.restorePurchases()
-    }
-
-    fun setProPreview(enabled: Boolean) {
-        billingRepository.setDebugPreviewOverride(enabled)
-    }
-
-    fun clearBillingStatus() {
-        billingRepository.clearStatusMessage()
-    }
-
-    fun signInWithGoogle(activity: Activity) {
-        viewModelScope.launch { cloudSyncRepository.signInWithGoogle(activity) }
-    }
-
-    fun signOut() {
-        viewModelScope.launch { cloudSyncRepository.signOut() }
-    }
-
-    fun syncCloudNow() {
-        viewModelScope.launch { cloudSyncRepository.syncNow() }
-    }
-
-    fun clearCloudStatus() {
-        cloudSyncRepository.clearStatusMessage()
-    }
-
-    fun showMessage(msg: String) {
-        snackbarFlow.value = msg
-    }
-
-    fun clearMessage() {
-        snackbarFlow.value = null
     }
 
     private fun persistActive(updated: VehicleInspection) {

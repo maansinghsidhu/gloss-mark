@@ -127,8 +127,9 @@ object PdfCertificateGenerator {
         var y = 148f
         canvas.drawText("VEHICLE & CLIENT", 36f, y, labelPaint)
         y += 18f
+        val plateText = inspection.vinOrPlate.ifBlank { "N/A" }
         canvas.drawText(
-            "Vehicle: ${inspection.vehicleTitle} (${inspection.bodyStyle.displayName})   |   Plate/VIN: ${inspection.vinOrPlate.ifBlank { "N/A" }}",
+            "Vehicle: ${inspection.vehicleTitle} (${inspection.bodyStyle.displayName}) | Plate/VIN: $plateText",
             36f,
             y,
             bodyPaint,
@@ -168,8 +169,9 @@ object PdfCertificateGenerator {
             bodyPaint,
         )
         y += 16f
+        val sku = inspection.quoteConfig.ceramicSku
         canvas.drawText(
-            "Protection: ${inspection.quoteConfig.ceramicSku.displayName} (${inspection.quoteConfig.ceramicSku.warrantyYears}-Yr Warranty)",
+            "Protection: ${sku.displayName} (${sku.warrantyYears}-Yr Warranty)",
             36f,
             y,
             bodyPaint,
@@ -191,24 +193,33 @@ object PdfCertificateGenerator {
             strokeWidth = 1.2f
         }
         canvas.drawRect(36f, y, 310f, y + 72f, boxBorder)
-        if (signatureStrokes.isNotEmpty()) {
-            val sigPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#0F131A")
-                style = Paint.Style.STROKE
-                strokeWidth = 2.2f
-            }
-            signatureStrokes.forEach { stroke ->
-                if (stroke.points.size >= 2) {
-                    val path = Path()
-                    path.moveTo(36f + stroke.points.first().first * 274f, y + stroke.points.first().second * 72f)
-                    stroke.points.drop(1).forEach { pt ->
-                        path.lineTo(36f + pt.first * 274f, y + pt.second * 72f)
-                    }
-                    canvas.drawPath(path, sigPaint)
+        drawSignatureStrokes(canvas, y, signatureStrokes, bodyPaint)
+    }
+
+    private fun drawSignatureStrokes(
+        canvas: Canvas,
+        boxTopY: Float,
+        signatureStrokes: List<SignatureStroke>,
+        bodyPaint: Paint,
+    ) {
+        if (signatureStrokes.isEmpty()) {
+            canvas.drawText("Signed electronically / in bay", 48f, boxTopY + 40f, bodyPaint)
+            return
+        }
+        val sigPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#0F131A")
+            style = Paint.Style.STROKE
+            strokeWidth = 2.2f
+        }
+        signatureStrokes.forEach { stroke ->
+            if (stroke.points.size >= 2) {
+                val path = Path()
+                path.moveTo(36f + stroke.points.first().first * 274f, boxTopY + stroke.points.first().second * 72f)
+                stroke.points.drop(1).forEach { pt ->
+                    path.lineTo(36f + pt.first * 274f, boxTopY + pt.second * 72f)
                 }
+                canvas.drawPath(path, sigPaint)
             }
-        } else {
-            canvas.drawText("Signed electronically / in bay", 48f, y + 40f, bodyPaint)
         }
     }
 }

@@ -29,9 +29,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
@@ -65,6 +66,15 @@ private data class ZoneHitBox(
     fun toRect(width: Float, height: Float): Rect =
         Rect(left * width, top * height, right * width, bottom * height)
 }
+
+private data class SilhouettePalette(
+    val surfaceHigh: Color,
+    val primary: Color,
+    val secondary: Color,
+    val tertiary: Color,
+    val onSurface: Color,
+    val outline: Color,
+)
 
 private fun zoneLayoutFor(bodyStyle: VehicleBodyStyle): List<ZoneHitBox> =
     when (bodyStyle) {
@@ -147,14 +157,14 @@ fun VehicleSilhouetteCanvas(
     val haptics = LocalHapticFeedback.current
     val textMeasurer = rememberTextMeasurer()
     val zones = remember(bodyStyle) { zoneLayoutFor(bodyStyle) }
-
-    val surfaceContainer = MaterialTheme.colorScheme.surfaceContainer
-    val surfaceHigh = MaterialTheme.colorScheme.surfaceContainerHigh
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val secondaryColor = MaterialTheme.colorScheme.secondary
-    val tertiaryColor = MaterialTheme.colorScheme.tertiary
-    val onSurface = MaterialTheme.colorScheme.onSurface
-    val outlineColor = MaterialTheme.colorScheme.outline
+    val palette = SilhouettePalette(
+        surfaceHigh = MaterialTheme.colorScheme.surfaceContainerHigh,
+        primary = MaterialTheme.colorScheme.primary,
+        secondary = MaterialTheme.colorScheme.secondary,
+        tertiary = MaterialTheme.colorScheme.tertiary,
+        onSurface = MaterialTheme.colorScheme.onSurface,
+        outline = MaterialTheme.colorScheme.outline,
+    )
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -165,8 +175,8 @@ fun VehicleSilhouetteCanvas(
                 .fillMaxWidth()
                 .height(340.dp)
                 .clip(RoundedCornerShape(20.dp))
-                .background(surfaceContainer)
-                .border(1.dp, outlineColor.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .border(1.dp, palette.outline.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
                 .testTag("vehicle_silhouette_canvas")
                 .semantics {
                     contentDescription = "Interactive 16-zone ${bodyStyle.displayName} paint inspection diagram"
@@ -180,9 +190,7 @@ fun VehicleSilhouetteCanvas(
                         detectTapGestures { tapOffset ->
                             val w = size.width.toFloat().coerceAtLeast(1f)
                             val h = size.height.toFloat().coerceAtLeast(1f)
-                            val hit = zones.firstOrNull { box ->
-                                box.toRect(w, h).contains(tapOffset)
-                            } ?: return@detectTapGestures
+                            val hit = zones.firstOrNull { it.toRect(w, h).contains(tapOffset) } ?: return@detectTapGestures
                             val rect = hit.toRect(w, h)
                             val nx = ((tapOffset.x - rect.left) / rect.width.coerceAtLeast(1f)).coerceIn(0.12f, 0.88f)
                             val ny = ((tapOffset.y - rect.top) / rect.height.coerceAtLeast(1f)).coerceIn(0.12f, 0.88f)
@@ -191,163 +199,173 @@ fun VehicleSilhouetteCanvas(
                         }
                     },
             ) {
-                val w = size.width
-                val h = size.height
-
-                // Outer vehicle chassis silhouette backdrop
-                val chassisPath = Path().apply {
-                    moveTo(w * 0.16f, h * 0.08f)
-                    quadraticTo(w * 0.50f, h * 0.01f, w * 0.84f, h * 0.08f)
-                    lineTo(w * 0.92f, h * 0.25f)
-                    lineTo(w * 0.92f, h * 0.78f)
-                    lineTo(w * 0.84f, h * 0.95f)
-                    quadraticTo(w * 0.50f, h * 0.99f, w * 0.16f, h * 0.95f)
-                    lineTo(w * 0.08f, h * 0.78f)
-                    lineTo(w * 0.08f, h * 0.25f)
-                    close()
-                }
-                drawPath(
-                    path = chassisPath,
-                    color = surfaceHigh.copy(alpha = 0.55f),
+                drawVehicleChassisAndZones(
+                    zones = zones,
+                    selectedZone = selectedZone,
+                    readings = readings,
+                    defects = defects,
+                    depthUnit = depthUnit,
+                    palette = palette,
+                    textMeasurer = textMeasurer,
                 )
-                drawPath(
-                    path = chassisPath,
-                    color = outlineColor.copy(alpha = 0.4f),
-                    style = Stroke(width = 2f),
-                )
-
-                // Draw each of the 16 interactive zones
-                zones.forEach { box ->
-                    val rect = box.toRect(w, h)
-                    val reading = readings[box.zone]
-                    val status = PaintDepthMath.clearcoatStatus(reading?.depthMils)
-                    val isSelected = box.zone == selectedZone
-
-                    val fillColor = when (status) {
-                        ClearcoatStatus.THIN_ALERT -> secondaryColor.copy(alpha = 0.26f)
-                        ClearcoatStatus.MODERATE -> primaryColor.copy(alpha = 0.18f)
-                        ClearcoatStatus.HEALTHY -> tertiaryColor.copy(alpha = 0.20f)
-                        ClearcoatStatus.UNMEASURED -> surfaceHigh.copy(alpha = 0.85f)
-                    }
-
-                    val strokeColor = when {
-                        isSelected -> primaryColor
-                        status == ClearcoatStatus.THIN_ALERT -> secondaryColor
-                        else -> outlineColor.copy(alpha = 0.7f)
-                    }
-                    val strokeWidth = if (isSelected) 4.5f else 1.8f
-
-                    drawRoundRect(
-                        color = fillColor,
-                        topLeft = rect.topLeft,
-                        size = rect.size,
-                        cornerRadius = CornerRadius(10f, 10f),
-                    )
-                    drawRoundRect(
-                        color = strokeColor,
-                        topLeft = rect.topLeft,
-                        size = rect.size,
-                        cornerRadius = CornerRadius(10f, 10f),
-                        style = Stroke(width = strokeWidth),
-                    )
-
-                    // Compact panel code / depth readout for wide zones
-                    if (rect.width > 72f && rect.height > 26f) {
-                        val label = if (reading != null) {
-                            "${box.zone.shortLabel} · ${PaintDepthMath.formatDepth(reading.depthMils, depthUnit)}"
-                        } else {
-                            box.zone.shortLabel
-                        }
-                        val measured = textMeasurer.measure(
-                            text = label,
-                            style = TextStyle(
-                                fontFamily = JetBrainsMonoFamily,
-                                fontSize = 9.sp,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                color = onSurface,
-                            ),
-                        )
-                        if (measured.size.width <= rect.width - 6f) {
-                            drawText(
-                                textLayoutResult = measured,
-                                topLeft = Offset(
-                                    x = rect.center.x - measured.size.width / 2f,
-                                    y = rect.center.y - measured.size.height / 2f,
-                                ),
-                            )
-                        }
-                    }
-
-                    // Plot color-coded defect pins inside this zone
-                    val zonePins = defects.filter { it.zone == box.zone }
-                    zonePins.forEach { pin ->
-                        val px = rect.left + rect.width * pin.normX
-                        val py = rect.top + rect.height * pin.normY
-                        val pinColor = defectPinColor(pin.type)
-                        drawCircle(
-                            color = Color.Black.copy(alpha = 0.65f),
-                            radius = 9f,
-                            center = Offset(px, py),
-                        )
-                        drawCircle(
-                            color = pinColor,
-                            radius = 6.5f,
-                            center = Offset(px, py),
-                        )
-                    }
-                }
             }
         }
 
-        // Accessible 16-Zone Quick Strip (48dp touch height, readable at 150% fontScale)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            VehicleZone.entries.forEach { zone ->
-                val isSelected = zone == selectedZone
-                val reading = readings[zone]
-                val isThin = PaintDepthMath.clearcoatStatus(reading?.depthMils) == ClearcoatStatus.THIN_ALERT
-                val pinCount = defects.count { it.zone == zone }
-                val badge = buildString {
-                    append(zone.shortLabel)
-                    if (reading != null) {
-                        append(" ")
-                        append(PaintDepthMath.formatDepth(reading.depthMils, depthUnit))
-                    }
-                    if (pinCount > 0) {
-                        append(" ($pinCount)")
-                    }
-                }
-                FilterChip(
-                    selected = isSelected,
-                    onClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onZoneTapped(zone, 0.5f, 0.5f)
-                    },
-                    label = {
-                        Text(
-                            text = badge,
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                    },
-                    border = if (isThin && !isSelected) {
-                        BorderStroke(1.5.dp, secondaryColor)
-                    } else {
-                        null
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ),
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("zone_chip_${zone.name}"),
-                )
+        VehicleZoneQuickChipStrip(
+            selectedZone = selectedZone,
+            readings = readings,
+            defects = defects,
+            depthUnit = depthUnit,
+            onZoneClick = { zone ->
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onZoneTapped(zone, 0.5f, 0.5f)
+            },
+        )
+    }
+}
+
+private fun DrawScope.drawVehicleChassisAndZones(
+    zones: List<ZoneHitBox>,
+    selectedZone: VehicleZone,
+    readings: Map<VehicleZone, PanelReading>,
+    defects: List<DefectPin>,
+    depthUnit: DepthUnit,
+    palette: SilhouettePalette,
+    textMeasurer: TextMeasurer,
+) {
+    val w = size.width
+    val h = size.height
+    val chassisPath = Path().apply {
+        moveTo(w * 0.16f, h * 0.08f)
+        quadraticTo(w * 0.50f, h * 0.01f, w * 0.84f, h * 0.08f)
+        lineTo(w * 0.92f, h * 0.25f)
+        lineTo(w * 0.92f, h * 0.78f)
+        lineTo(w * 0.84f, h * 0.95f)
+        quadraticTo(w * 0.50f, h * 0.99f, w * 0.16f, h * 0.95f)
+        lineTo(w * 0.08f, h * 0.78f)
+        lineTo(w * 0.08f, h * 0.25f)
+        close()
+    }
+    drawPath(path = chassisPath, color = palette.surfaceHigh.copy(alpha = 0.55f))
+    drawPath(path = chassisPath, color = palette.outline.copy(alpha = 0.4f), style = Stroke(width = 2f))
+
+    zones.forEach { box ->
+        drawZoneBox(
+            box = box,
+            rect = box.toRect(w, h),
+            isSelected = box.zone == selectedZone,
+            reading = readings[box.zone],
+            zonePins = defects.filter { it.zone == box.zone },
+            depthUnit = depthUnit,
+            palette = palette,
+            textMeasurer = textMeasurer,
+        )
+    }
+}
+
+private fun DrawScope.drawZoneBox(
+    box: ZoneHitBox,
+    rect: Rect,
+    isSelected: Boolean,
+    reading: PanelReading?,
+    zonePins: List<DefectPin>,
+    depthUnit: DepthUnit,
+    palette: SilhouettePalette,
+    textMeasurer: TextMeasurer,
+) {
+    val status = PaintDepthMath.clearcoatStatus(reading?.depthMils)
+    val fillColor = when (status) {
+        ClearcoatStatus.THIN_ALERT -> palette.secondary.copy(alpha = 0.26f)
+        ClearcoatStatus.MODERATE -> palette.primary.copy(alpha = 0.18f)
+        ClearcoatStatus.HEALTHY -> palette.tertiary.copy(alpha = 0.20f)
+        ClearcoatStatus.UNMEASURED -> palette.surfaceHigh.copy(alpha = 0.85f)
+    }
+    val strokeColor = when {
+        isSelected -> palette.primary
+        status == ClearcoatStatus.THIN_ALERT -> palette.secondary
+        else -> palette.outline.copy(alpha = 0.7f)
+    }
+    drawRoundRect(color = fillColor, topLeft = rect.topLeft, size = rect.size, cornerRadius = CornerRadius(10f, 10f))
+    drawRoundRect(
+        color = strokeColor,
+        topLeft = rect.topLeft,
+        size = rect.size,
+        cornerRadius = CornerRadius(10f, 10f),
+        style = Stroke(width = if (isSelected) 4.5f else 1.8f),
+    )
+
+    if (rect.width > 72f && rect.height > 26f) {
+        val label = if (reading != null) {
+            "${box.zone.shortLabel} · ${PaintDepthMath.formatDepth(reading.depthMils, depthUnit)}"
+        } else {
+            box.zone.shortLabel
+        }
+        val measured = textMeasurer.measure(
+            text = label,
+            style = TextStyle(
+                fontFamily = JetBrainsMonoFamily,
+                fontSize = 9.sp,
+                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                color = palette.onSurface,
+            ),
+        )
+        if (measured.size.width <= rect.width - 6f) {
+            drawText(
+                textLayoutResult = measured,
+                topLeft = Offset(
+                    x = rect.center.x - measured.size.width / 2f,
+                    y = rect.center.y - measured.size.height / 2f,
+                ),
+            )
+        }
+    }
+
+    zonePins.forEach { pin ->
+        val px = rect.left + rect.width * pin.normX
+        val py = rect.top + rect.height * pin.normY
+        drawCircle(color = Color.Black.copy(alpha = 0.65f), radius = 9f, center = Offset(px, py))
+        drawCircle(color = defectPinColor(pin.type), radius = 6.5f, center = Offset(px, py))
+    }
+}
+
+@Composable
+private fun VehicleZoneQuickChipStrip(
+    selectedZone: VehicleZone,
+    readings: Map<VehicleZone, PanelReading>,
+    defects: List<DefectPin>,
+    depthUnit: DepthUnit,
+    onZoneClick: (VehicleZone) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        VehicleZone.entries.forEach { zone ->
+            val isSelected = zone == selectedZone
+            val reading = readings[zone]
+            val isThin = PaintDepthMath.clearcoatStatus(reading?.depthMils) == ClearcoatStatus.THIN_ALERT
+            val pinCount = defects.count { it.zone == zone }
+            val badge = buildString {
+                append(zone.shortLabel)
+                if (reading != null) append(" ${PaintDepthMath.formatDepth(reading.depthMils, depthUnit)}")
+                if (pinCount > 0) append(" ($pinCount)")
             }
+            FilterChip(
+                selected = isSelected,
+                onClick = { onZoneClick(zone) },
+                label = { Text(text = badge, style = MaterialTheme.typography.labelSmall) },
+                border = if (isThin && !isSelected) BorderStroke(1.5.dp, MaterialTheme.colorScheme.secondary) else null,
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ),
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .testTag("zone_chip_${zone.name}"),
+            )
         }
     }
 }

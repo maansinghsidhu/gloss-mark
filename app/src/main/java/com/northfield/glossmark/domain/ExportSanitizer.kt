@@ -47,7 +47,10 @@ object ExportSanitizer {
         VehicleZone.entries.forEach { zone ->
             val reading = inspection.readings[zone]
             val defectsInZone = inspection.defects.filter { it.zone == zone }
-            val defectSummary = defectsInZone.joinToString("; ") { "${it.type.displayName}${if (it.note.isNotBlank()) " (${it.note})" else ""}" }
+            val defectSummary = defectsInZone.joinToString("; ") { pin ->
+                val notePart = if (pin.note.isNotBlank()) " (${pin.note})" else ""
+                "${pin.type.displayName}$notePart"
+            }
             val status = PaintDepthMath.clearcoatStatus(reading?.depthMils).name
             val depthText = PaintDepthMath.formatDepth(reading?.depthMils, unit)
             val combinedNote = listOfNotNull(
@@ -99,7 +102,8 @@ object ExportSanitizer {
                 appendLine("Client: ${inspection.clientName}")
             }
             appendLine("Package: ${inspection.quoteConfig.tier.title} + ${inspection.quoteConfig.ceramicSku.displayName}")
-            appendLine("Est. Correction: ${breakdown.estimatedCorrectionHours} hrs @ ${PricingEngine.formatUsd(inspection.quoteConfig.hourlyRateUsd)}/hr")
+            val rateText = PricingEngine.formatUsd(inspection.quoteConfig.hourlyRateUsd)
+            appendLine("Est. Correction: ${breakdown.estimatedCorrectionHours} hrs @ $rateText/hr")
             appendLine("Lowest Paint Reading: ${PaintDepthMath.formatDepth(inspection.lowestReadingMils(), unit)}")
             if (thinZones.isNotEmpty()) {
                 appendLine("Thin Clearcoat Caution (<3.0 mil): ${thinZones.joinToString { it.shortLabel }}")

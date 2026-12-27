@@ -50,9 +50,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.northfield.glossmark.domain.DefectPin
 import com.northfield.glossmark.domain.DefectType
 import com.northfield.glossmark.domain.PaintDepthMath
 import com.northfield.glossmark.domain.VehicleBodyStyle
+import com.northfield.glossmark.domain.VehicleZone
+import com.northfield.glossmark.ui.GlossMarkAction
 import com.northfield.glossmark.ui.GlossMarkUiState
 import com.northfield.glossmark.ui.components.FloatingPackageRail
 import com.northfield.glossmark.ui.components.MicrometerScrubber
@@ -60,18 +63,10 @@ import com.northfield.glossmark.ui.components.VehicleSilhouetteCanvas
 import com.northfield.glossmark.ui.components.defectPinColor
 import com.northfield.glossmark.ui.theme.TabularMetricStyle
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WalkaroundScreen(
     state: GlossMarkUiState,
-    onSelectZone: (com.northfield.glossmark.domain.VehicleZone, Float, Float) -> Unit,
-    onSetPinDropMode: (DefectType?) -> Unit,
-    onAddPinToSelectedZone: (DefectType) -> Unit,
-    onRemovePin: (String) -> Unit,
-    onDepthChanged: (Double) -> Unit,
-    onToggleDepthUnit: () -> Unit,
-    onSelectTier: (com.northfield.glossmark.domain.PackageTier) -> Unit,
-    onUpdateVehicleMetadata: (String, VehicleBodyStyle, String, String) -> Unit,
+    onAction: (GlossMarkAction) -> Unit,
     onOpenQuote: () -> Unit,
     onOpenAiInspector: () -> Unit,
     onOpenCameraInspect: () -> Unit,
@@ -103,7 +98,7 @@ fun WalkaroundScreen(
             FloatingPackageRail(
                 selectedTier = inspection.quoteConfig.tier,
                 breakdown = state.quoteBreakdown,
-                onSelectTier = onSelectTier,
+                onSelectTier = { onAction(GlossMarkAction.SelectTier(it)) },
                 onOpenQuote = onOpenQuote,
             )
         },
@@ -116,77 +111,29 @@ fun WalkaroundScreen(
                 .padding(horizontal = 14.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // Compact KPI Telemetry Bar
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                MetricTile(
-                    label = "Lowest Paint",
-                    value = PaintDepthMath.formatDepth(inspection.lowestReadingMils(), state.preferences.depthUnit),
-                    isAlert = state.quoteBreakdown.thinPanelWarningsCount > 0,
-                    modifier = Modifier.weight(1f),
-                )
-                MetricTile(
-                    label = "Defect Pins",
-                    value = "${inspection.defects.size}",
-                    isAlert = false,
-                    modifier = Modifier.weight(1f),
-                )
-                MetricTile(
-                    label = "Est. Labor",
-                    value = "${state.quoteBreakdown.estimatedCorrectionHours}h",
-                    isAlert = false,
-                    modifier = Modifier.weight(1f),
-                )
-            }
+            WalkaroundKpiStrip(
+                lowestReading = PaintDepthMath.formatDepth(inspection.lowestReadingMils(), state.preferences.depthUnit),
+                defectsCount = inspection.defects.size,
+                hours = state.quoteBreakdown.estimatedCorrectionHours,
+                hasThinAlert = state.quoteBreakdown.thinPanelWarningsCount > 0,
+            )
 
-            // Body Style Switcher + AI / CameraX Actions
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                VehicleBodyStyle.entries.forEach { style ->
-                    FilterChip(
-                        selected = inspection.bodyStyle == style,
-                        onClick = {
-                            onUpdateVehicleMetadata(
-                                inspection.vehicleTitle,
-                                style,
-                                inspection.clientName,
-                                inspection.vinOrPlate,
-                            )
-                        },
-                        label = { Text(style.displayName) },
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag("body_style_${style.name}"),
+            BodyStyleAndAiRow(
+                activeStyle = inspection.bodyStyle,
+                onSelectStyle = { style ->
+                    onAction(
+                        GlossMarkAction.UpdateVehicle(
+                            inspection.vehicleTitle,
+                            style,
+                            inspection.clientName,
+                            inspection.vinOrPlate,
+                        ),
                     )
-                }
-                OutlinedButton(
-                    onClick = onOpenAiInspector,
-                    contentPadding = PaddingValues(horizontal = 12.dp),
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("open_ai_inspector_button"),
-                ) {
-                    Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text(" AI Scan", modifier = Modifier.padding(start = 4.dp))
-                }
-                OutlinedButton(
-                    onClick = onOpenCameraInspect,
-                    contentPadding = PaddingValues(horizontal = 12.dp),
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("open_camera_inspect_button"),
-                ) {
-                    Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text(" Torch Cam", modifier = Modifier.padding(start = 4.dp))
-                }
-            }
+                },
+                onOpenAiInspector = onOpenAiInspector,
+                onOpenCameraInspect = onOpenCameraInspect,
+            )
 
-            // Interactive 16-Zone Top-Down Vehicle Silhouette Canvas
             VehicleSilhouetteCanvas(
                 bodyStyle = inspection.bodyStyle,
                 selectedZone = selectedZone,
@@ -194,154 +141,37 @@ fun WalkaroundScreen(
                 defects = inspection.defects,
                 depthUnit = state.preferences.depthUnit,
                 pinDropType = state.pinDropType,
-                onZoneTapped = onSelectZone,
+                onZoneTapped = { zone, nx, ny -> onAction(GlossMarkAction.SelectZone(zone, nx, ny)) },
             )
 
-            // Pin Drop Palette & 1-Tap Pin Logger
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)),
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = "Zone: ${selectedZone.displayName}",
-                            style = MaterialTheme.typography.titleSmall,
-                            modifier = Modifier.weight(1f),
-                        )
-                        FilterChip(
-                            selected = state.pinDropType != null,
-                            onClick = {
-                                onSetPinDropMode(if (state.pinDropType == null) selectedDefectType else null)
-                            },
-                            label = {
-                                Text(if (state.pinDropType != null) "Tap-to-Drop ON" else "Tap-to-Select")
-                            },
-                            modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .testTag("toggle_pin_drop_mode"),
-                        )
-                    }
+            ZonePinLoggerCard(
+                selectedZone = selectedZone,
+                pinDropType = state.pinDropType,
+                selectedDefectType = selectedDefectType,
+                onSelectDefectType = { defect ->
+                    selectedDefectType = defect
+                    if (state.pinDropType != null) onAction(GlossMarkAction.SetPinDropMode(defect))
+                },
+                onTogglePinDropMode = {
+                    onAction(GlossMarkAction.SetPinDropMode(if (state.pinDropType == null) selectedDefectType else null))
+                },
+                onAddPin = { onAction(GlossMarkAction.AddPin(zone = selectedZone, type = selectedDefectType)) },
+            )
 
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        DefectType.entries.forEach { defect ->
-                            FilterChip(
-                                selected = selectedDefectType == defect,
-                                onClick = {
-                                    selectedDefectType = defect
-                                    if (state.pinDropType != null) {
-                                        onSetPinDropMode(defect)
-                                    }
-                                },
-                                label = { Text(defect.displayName) },
-                                modifier = Modifier
-                                    .heightIn(min = 48.dp)
-                                    .testTag("defect_type_${defect.name}"),
-                            )
-                        }
-                    }
-
-                    Button(
-                        onClick = { onAddPinToSelectedZone(selectedDefectType) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                            .testTag("add_pin_selected_zone"),
-                    ) {
-                        Icon(Icons.Default.AddCircleOutline, contentDescription = null)
-                        Text(
-                            text = "Drop ${selectedDefectType.displayName} Pin on ${selectedZone.shortLabel}",
-                            modifier = Modifier.padding(start = 6.dp),
-                        )
-                    }
-                }
-            }
-
-            // Tactile Micrometer Slider with Clearcoat Haptics
             MicrometerScrubber(
                 zoneLabel = selectedZone.displayName,
                 depthMils = selectedReading?.depthMils,
                 unit = state.preferences.depthUnit,
-                onDepthChanged = onDepthChanged,
-                onToggleUnit = onToggleDepthUnit,
+                onDepthChanged = { onAction(GlossMarkAction.UpdateDepth(it)) },
+                onToggleUnit = { onAction(GlossMarkAction.ToggleDepthUnit) },
             )
 
-            // Logged Defects for Selected Zone
             if (zonePins.isNotEmpty()) {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)),
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Text(
-                            text = "${selectedZone.shortLabel} Logged Pins (${zonePins.size})",
-                            style = MaterialTheme.typography.titleSmall,
-                        )
-                        zonePins.forEach { pin ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f),
-                                ) {
-                                    Surface(
-                                        color = defectPinColor(pin.type),
-                                        shape = RoundedCornerShape(6.dp),
-                                    ) {
-                                        Text(
-                                            text = pin.type.shortCode,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.surface,
-                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                        )
-                                    }
-                                    Text(
-                                        text = pin.note.ifBlank { pin.type.displayName },
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                                IconButton(
-                                    onClick = { onRemovePin(pin.id) },
-                                    modifier = Modifier
-                                        .size(48.dp)
-                                        .testTag("remove_pin_${pin.id}"),
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.DeleteOutline,
-                                        contentDescription = "Remove ${pin.type.displayName} pin",
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
+                LoggedPinsCard(
+                    zone = selectedZone,
+                    pins = zonePins,
+                    onRemovePin = { onAction(GlossMarkAction.RemovePin(it)) },
+                )
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -356,10 +186,206 @@ fun WalkaroundScreen(
             initialPlate = inspection.vinOrPlate,
             onDismiss = { showVehicleEditor = false },
             onSave = { title, style, client, plate ->
-                onUpdateVehicleMetadata(title, style, client, plate)
+                onAction(GlossMarkAction.UpdateVehicle(title, style, client, plate))
                 showVehicleEditor = false
             },
         )
+    }
+}
+
+@Composable
+private fun WalkaroundKpiStrip(
+    lowestReading: String,
+    defectsCount: Int,
+    hours: Double,
+    hasThinAlert: Boolean,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        MetricTile(label = "Lowest Paint", value = lowestReading, isAlert = hasThinAlert, modifier = Modifier.weight(1f))
+        MetricTile(label = "Defect Pins", value = "$defectsCount", isAlert = false, modifier = Modifier.weight(1f))
+        MetricTile(label = "Est. Labor", value = "${hours}h", isAlert = false, modifier = Modifier.weight(1f))
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BodyStyleAndAiRow(
+    activeStyle: VehicleBodyStyle,
+    onSelectStyle: (VehicleBodyStyle) -> Unit,
+    onOpenAiInspector: () -> Unit,
+    onOpenCameraInspect: () -> Unit,
+) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        VehicleBodyStyle.entries.forEach { style ->
+            FilterChip(
+                selected = activeStyle == style,
+                onClick = { onSelectStyle(style) },
+                label = { Text(style.displayName) },
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .testTag("body_style_${style.name}"),
+            )
+        }
+        OutlinedButton(
+            onClick = onOpenAiInspector,
+            contentPadding = PaddingValues(horizontal = 12.dp),
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .testTag("open_ai_inspector_button"),
+        ) {
+            Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+            Text(" AI Scan", modifier = Modifier.padding(start = 4.dp))
+        }
+        OutlinedButton(
+            onClick = onOpenCameraInspect,
+            contentPadding = PaddingValues(horizontal = 12.dp),
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .testTag("open_camera_inspect_button"),
+        ) {
+            Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+            Text(" Torch Cam", modifier = Modifier.padding(start = 4.dp))
+        }
+    }
+}
+
+@Composable
+private fun ZonePinLoggerCard(
+    selectedZone: VehicleZone,
+    pinDropType: DefectType?,
+    selectedDefectType: DefectType,
+    onSelectDefectType: (DefectType) -> Unit,
+    onTogglePinDropMode: () -> Unit,
+    onAddPin: () -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Zone: ${selectedZone.displayName}",
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f),
+                )
+                FilterChip(
+                    selected = pinDropType != null,
+                    onClick = onTogglePinDropMode,
+                    label = { Text(if (pinDropType != null) "Tap-to-Drop ON" else "Tap-to-Select") },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("toggle_pin_drop_mode"),
+                )
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                DefectType.entries.forEach { defect ->
+                    FilterChip(
+                        selected = selectedDefectType == defect,
+                        onClick = { onSelectDefectType(defect) },
+                        label = { Text(defect.displayName) },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("defect_type_${defect.name}"),
+                    )
+                }
+            }
+
+            Button(
+                onClick = onAddPin,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .testTag("add_pin_selected_zone"),
+            ) {
+                Icon(Icons.Default.AddCircleOutline, contentDescription = null)
+                Text(
+                    text = "Drop ${selectedDefectType.displayName} Pin on ${selectedZone.shortLabel}",
+                    modifier = Modifier.padding(start = 6.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LoggedPinsCard(
+    zone: VehicleZone,
+    pins: List<DefectPin>,
+    onRemovePin: (String) -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(text = "${zone.shortLabel} Logged Pins (${pins.size})", style = MaterialTheme.typography.titleSmall)
+            pins.forEach { pin ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Surface(color = defectPinColor(pin.type), shape = RoundedCornerShape(6.dp)) {
+                            Text(
+                                text = pin.type.shortCode,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.surface,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            )
+                        }
+                        Text(
+                            text = pin.note.ifBlank { pin.type.displayName },
+                            style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    IconButton(
+                        onClick = { onRemovePin(pin.id) },
+                        modifier = Modifier
+                            .size(48.dp)
+                            .testTag("remove_pin_${pin.id}"),
+                    ) {
+                        Icon(Icons.Default.DeleteOutline, contentDescription = "Remove ${pin.type.displayName} pin")
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -372,10 +398,7 @@ private fun StudioTopBar(
     onOpenHistory: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 0.dp,
-    ) {
+    Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -399,11 +422,7 @@ private fun StudioTopBar(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.DirectionsCar,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
+                    Icon(Icons.Default.DirectionsCar, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = vehicleTitle,
@@ -411,17 +430,19 @@ private fun StudioTopBar(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
+                        val tierLabel = if (isPro) "PRO STUDIO" else "OFFLINE FREE"
+                        val subtitleColor = if (isPro) {
+                            MaterialTheme.colorScheme.tertiary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
                         Text(
-                            text = "${bodyStyle.displayName} • ${if (isPro) "PRO STUDIO" else "OFFLINE FREE"}",
+                            text = "${bodyStyle.displayName} • $tierLabel",
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (isPro) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = subtitleColor,
                         )
                     }
-                    Icon(
-                        imageVector = Icons.Default.Edit,
-                        contentDescription = "Edit vehicle details",
-                        modifier = Modifier.size(18.dp),
-                    )
+                    Icon(Icons.Default.Edit, contentDescription = "Edit vehicle details", modifier = Modifier.size(18.dp))
                 }
             }
 
@@ -452,14 +473,16 @@ private fun MetricTile(
     isAlert: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val container = if (isAlert) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer
+    val borderCol = if (isAlert) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
+    val labelCol = if (isAlert) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    val valCol = if (isAlert) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface
+
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(14.dp),
-        color = if (isAlert) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (isAlert) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
-        ),
+        color = container,
+        border = BorderStroke(1.dp, borderCol),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
@@ -468,17 +491,11 @@ private fun MetricTile(
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (isAlert) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = labelCol,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                text = value,
-                style = TabularMetricStyle.copy(
-                    fontSize = MaterialTheme.typography.titleMedium.fontSize,
-                    color = if (isAlert) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
-                ),
-            )
+            Text(text = value, style = TabularMetricStyle.copy(fontSize = MaterialTheme.typography.titleMedium.fontSize, color = valCol))
         }
     }
 }
@@ -536,15 +553,7 @@ private fun VehicleEditDialog(
                 }
             }
         },
-        confirmButton = {
-            Button(onClick = { onSave(title, style, client, plate) }) {
-                Text("Save")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancel")
-            }
-        },
+        confirmButton = { Button(onClick = { onSave(title, style, client, plate) }) { Text("Save") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }

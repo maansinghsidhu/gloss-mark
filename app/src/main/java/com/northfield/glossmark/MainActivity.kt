@@ -25,11 +25,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.northfield.glossmark.domain.VehicleBodyStyle
 import com.northfield.glossmark.shortcuts.LaunchActions
+import com.northfield.glossmark.ui.GlossMarkAction
 import com.northfield.glossmark.ui.GlossMarkUiState
 import com.northfield.glossmark.ui.GlossMarkViewModel
 import com.northfield.glossmark.ui.screens.AiInspectorSheet
@@ -110,30 +112,13 @@ fun GlossMarkAppRoot(
     val snackbarHostState = remember { SnackbarHostState() }
     var showAiSheet by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(launchAction, launchInspectionId) {
-        when (launchAction) {
-            LaunchActions.ACTION_NEW_SEDAN -> {
-                viewModel.createWalkaround("New Sedan Walkaround", VehicleBodyStyle.SEDAN, "")
-                navController.popBackStack(Routes.WALKAROUND, inclusive = false)
-                onConsumeLaunchAction()
-            }
-            LaunchActions.ACTION_QUICK_DEPTH -> {
-                navController.popBackStack(Routes.WALKAROUND, inclusive = false)
-                onConsumeLaunchAction()
-            }
-            LaunchActions.ACTION_LAST_QUOTE -> {
-                if (!launchInspectionId.isNullOrBlank()) {
-                    viewModel.selectWalkaround(launchInspectionId)
-                }
-                navController.navigate(Routes.QUOTE) { launchSingleTop = true }
-                onConsumeLaunchAction()
-            }
-            LaunchActions.ACTION_CAMERA_INSPECT -> {
-                navController.navigate(Routes.CAMERA) { launchSingleTop = true }
-                onConsumeLaunchAction()
-            }
-        }
-    }
+    HandleLaunchIntent(
+        launchAction = launchAction,
+        launchInspectionId = launchInspectionId,
+        navController = navController,
+        onAction = viewModel::onAction,
+        onConsumeLaunchAction = onConsumeLaunchAction,
+    )
 
     val activeMessage = state.snackbarMessage
         ?: state.entitlement.statusMessage
@@ -142,9 +127,7 @@ fun GlossMarkAppRoot(
     LaunchedEffect(activeMessage) {
         if (!activeMessage.isNullOrBlank()) {
             snackbarHostState.showSnackbar(activeMessage)
-            viewModel.clearMessage()
-            viewModel.clearBillingStatus()
-            viewModel.clearCloudStatus()
+            viewModel.onAction(GlossMarkAction.ClearStatusMessages)
         }
     }
 
@@ -157,107 +140,23 @@ fun GlossMarkAppRoot(
                 .fillMaxSize()
                 .semantics { testTagsAsResourceId = true },
         ) {
-            NavHost(
+            GlossMarkNavHost(
                 navController = navController,
-                startDestination = Routes.WALKAROUND,
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                composable(Routes.WALKAROUND) {
-                    WalkaroundScreen(
-                        state = state,
-                        onSelectZone = viewModel::selectZoneAndMaybeDropPin,
-                        onSetPinDropMode = viewModel::setPinDropMode,
-                        onAddPinToSelectedZone = { type -> viewModel.addDefectPin(type = type) },
-                        onRemovePin = viewModel::removeDefectPin,
-                        onDepthChanged = viewModel::updateSelectedZoneDepth,
-                        onToggleDepthUnit = viewModel::toggleDepthUnit,
-                        onSelectTier = viewModel::selectPackageTier,
-                        onUpdateVehicleMetadata = viewModel::updateVehicleMetadata,
-                        onOpenQuote = { navController.navigate(Routes.QUOTE) { launchSingleTop = true } },
-                        onOpenAiInspector = { showAiSheet = true },
-                        onOpenCameraInspect = { navController.navigate(Routes.CAMERA) { launchSingleTop = true } },
-                        onOpenHistory = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } },
-                        onOpenSettings = { navController.navigate(Routes.SETTINGS) { launchSingleTop = true } },
-                    )
-                }
-
-                composable(Routes.QUOTE) {
-                    QuoteBuilderScreen(
-                        state = state,
-                        onBack = { navController.popBackStack() },
-                        onSelectTier = viewModel::selectPackageTier,
-                        onUpdateSku = viewModel::updateCeramicSku,
-                        onUpdateHourlyRate = viewModel::updateHourlyRate,
-                        onUpdateCorrectionHours = viewModel::updateCorrectionHoursOverride,
-                        onUpdateCeramicMargin = viewModel::updateCeramicMargin,
-                        onToggleAddOn = viewModel::toggleAddOn,
-                        onBuildPlainText = viewModel::buildPlainTextSummary,
-                        onOpenCsvPreview = viewModel::openCsvPreview,
-                        onCloseCsvPreview = viewModel::closeCsvPreview,
-                        onCreateCsvUri = viewModel::createCsvShareUri,
-                        onCreatePdfUri = viewModel::createPdfCertificateUri,
-                        onAddSignatureStroke = viewModel::addSignatureStroke,
-                        onClearSignature = viewModel::clearSignature,
-                        onOpenProUpgrade = { navController.navigate(Routes.SETTINGS) { launchSingleTop = true } },
-                        onShowMessage = viewModel::showMessage,
-                    )
-                }
-
-                composable(Routes.HISTORY) {
-                    GarageHistoryScreen(
-                        state = state,
-                        onBack = { navController.popBackStack() },
-                        onSelectWalkaround = viewModel::selectWalkaround,
-                        onCreateWalkaround = viewModel::createWalkaround,
-                        onDeleteWalkaround = viewModel::deleteWalkaround,
-                        onExportJsonBackup = viewModel::exportBackupJson,
-                        onImportJsonBackup = viewModel::importBackupJson,
-                        onShowMessage = viewModel::showMessage,
-                    )
-                }
-
-                composable(Routes.SETTINGS) {
-                    SettingsAndProScreen(
-                        state = state,
-                        onBack = { navController.popBackStack() },
-                        onSetThemeMode = viewModel::setThemeMode,
-                        onSetDynamicColor = viewModel::setDynamicColor,
-                        onToggleDepthUnit = viewModel::toggleDepthUnit,
-                        onSaveShopProfile = viewModel::updateShopProfile,
-                        onSaveLaborMatrix = viewModel::updateLaborMatrix,
-                        onPurchasePlan = viewModel::launchPurchase,
-                        onRestorePurchases = viewModel::restorePurchases,
-                        onSetProPreview = viewModel::setProPreview,
-                        onGoogleSignIn = viewModel::signInWithGoogle,
-                        onSignOut = viewModel::signOut,
-                        onSyncNow = viewModel::syncCloudNow,
-                    )
-                }
-
-                composable(Routes.CAMERA) {
-                    CameraInspectionScreen(
-                        initialTorchEnabled = launchTorch,
-                        onBack = { navController.popBackStack() },
-                        onPhotoCaptured = { uri ->
-                            viewModel.addCapturedPhoto(uri)
-                            showAiSheet = true
-                        },
-                        onShowMessage = viewModel::showMessage,
-                    )
-                }
-            }
+                state = state,
+                viewModel = viewModel,
+                launchTorch = launchTorch,
+                onShowAiSheet = { showAiSheet = true },
+            )
 
             if (showAiSheet) {
                 AiInspectorSheet(
                     state = state,
                     onDismiss = { showAiSheet = false },
-                    onPickPhotos = viewModel::setCapturedPhotos,
                     onOpenCamera = {
                         showAiSheet = false
                         navController.navigate(Routes.CAMERA) { launchSingleTop = true }
                     },
-                    onRunAnalysis = viewModel::runAiDefectAnalysis,
-                    onApplyToQuote = viewModel::applyAiRecommendationToQuote,
+                    onAction = viewModel::onAction,
                 )
             }
 
@@ -266,6 +165,104 @@ fun GlossMarkAppRoot(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 12.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun HandleLaunchIntent(
+    launchAction: String?,
+    launchInspectionId: String?,
+    navController: NavHostController,
+    onAction: (GlossMarkAction) -> Unit,
+    onConsumeLaunchAction: () -> Unit,
+) {
+    LaunchedEffect(launchAction, launchInspectionId) {
+        when (launchAction) {
+            LaunchActions.ACTION_NEW_SEDAN -> {
+                onAction(GlossMarkAction.CreateWalkaround("New Sedan Walkaround", VehicleBodyStyle.SEDAN, ""))
+                navController.popBackStack(Routes.WALKAROUND, inclusive = false)
+                onConsumeLaunchAction()
+            }
+            LaunchActions.ACTION_QUICK_DEPTH -> {
+                navController.popBackStack(Routes.WALKAROUND, inclusive = false)
+                onConsumeLaunchAction()
+            }
+            LaunchActions.ACTION_LAST_QUOTE -> {
+                if (!launchInspectionId.isNullOrBlank()) {
+                    onAction(GlossMarkAction.SelectWalkaround(launchInspectionId))
+                }
+                navController.navigate(Routes.QUOTE) { launchSingleTop = true }
+                onConsumeLaunchAction()
+            }
+            LaunchActions.ACTION_CAMERA_INSPECT -> {
+                navController.navigate(Routes.CAMERA) { launchSingleTop = true }
+                onConsumeLaunchAction()
+            }
+        }
+    }
+}
+
+@Composable
+private fun GlossMarkNavHost(
+    navController: NavHostController,
+    state: GlossMarkUiState,
+    viewModel: GlossMarkViewModel,
+    launchTorch: Boolean,
+    onShowAiSheet: () -> Unit,
+) {
+    NavHost(
+        navController = navController,
+        startDestination = Routes.WALKAROUND,
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        composable(Routes.WALKAROUND) {
+            WalkaroundScreen(
+                state = state,
+                onAction = viewModel::onAction,
+                onOpenQuote = { navController.navigate(Routes.QUOTE) { launchSingleTop = true } },
+                onOpenAiInspector = onShowAiSheet,
+                onOpenCameraInspect = { navController.navigate(Routes.CAMERA) { launchSingleTop = true } },
+                onOpenHistory = { navController.navigate(Routes.HISTORY) { launchSingleTop = true } },
+                onOpenSettings = { navController.navigate(Routes.SETTINGS) { launchSingleTop = true } },
+            )
+        }
+        composable(Routes.QUOTE) {
+            QuoteBuilderScreen(
+                state = state,
+                onBack = { navController.popBackStack() },
+                onOpenProUpgrade = { navController.navigate(Routes.SETTINGS) { launchSingleTop = true } },
+                onBuildPlainText = viewModel::buildPlainTextSummary,
+                onCreateCsvUri = viewModel::createCsvShareUri,
+                onCreatePdfUri = viewModel::createPdfCertificateUri,
+                onAction = viewModel::onAction,
+            )
+        }
+        composable(Routes.HISTORY) {
+            GarageHistoryScreen(
+                state = state,
+                onBack = { navController.popBackStack() },
+                onExportJsonBackup = viewModel::exportBackupJson,
+                onAction = viewModel::onAction,
+            )
+        }
+        composable(Routes.SETTINGS) {
+            SettingsAndProScreen(
+                state = state,
+                onBack = { navController.popBackStack() },
+                onAction = viewModel::onAction,
+            )
+        }
+        composable(Routes.CAMERA) {
+            CameraInspectionScreen(
+                initialTorchEnabled = launchTorch,
+                onBack = { navController.popBackStack() },
+                onPhotoCaptured = { uri ->
+                    viewModel.onAction(GlossMarkAction.AddPhoto(uri))
+                    onShowAiSheet()
+                },
+                onShowMessage = { msg -> viewModel.onAction(GlossMarkAction.ShowMessage(msg)) },
             )
         }
     }

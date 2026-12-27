@@ -65,35 +65,30 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.google.common.util.concurrent.ListenableFuture
 import com.northfield.glossmark.domain.AiWalkaroundAnalysis
+import com.northfield.glossmark.ui.GlossMarkAction
 import com.northfield.glossmark.ui.GlossMarkUiState
 import com.northfield.glossmark.ui.theme.TabularMetricStyle
 import java.io.File
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AiInspectorSheet(
     state: GlossMarkUiState,
     onDismiss: () -> Unit,
-    onPickPhotos: (List<Uri>) -> Unit,
     onOpenCamera: () -> Unit,
-    onRunAnalysis: () -> Unit,
-    onApplyToQuote: (AiWalkaroundAnalysis) -> Unit,
+    onAction: (GlossMarkAction) -> Unit,
 ) {
     val photoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickMultipleVisualMedia(maxItems = 4),
     ) { uris ->
         if (uris.isNotEmpty()) {
-            onPickPhotos(uris)
+            onAction(GlossMarkAction.SetPhotos(uris))
         }
     }
 
-    val analysis = state.activeInspection.aiAnalysis
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        modifier = Modifier.testTag("ai_inspector_sheet"),
-    ) {
+    ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.testTag("ai_inspector_sheet")) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -101,24 +96,16 @@ fun AiInspectorSheet(
                 .padding(horizontal = 18.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Text(text = "Gemini 2.5 Flash Defect Analyzer", style = MaterialTheme.typography.titleLarge)
             Text(
-                text = "Gemini 2.5 Flash Defect Analyzer",
-                style = MaterialTheme.typography.titleLarge,
-            )
-            Text(
-                text = "Select up to 4 walkaround photos or capture with the garage torch camera to generate structured defect tags & correction stage hours.",
+                text = "Select up to 4 walkaround photos or use the garage torch camera for structured defect tags & hours.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
-                    onClick = {
-                        photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    },
+                    onClick = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)
@@ -140,7 +127,7 @@ fun AiInspectorSheet(
             }
 
             Button(
-                onClick = onRunAnalysis,
+                onClick = { onAction(GlossMarkAction.RunAiAnalysis) },
                 enabled = !state.aiAnalyzing,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -160,72 +147,72 @@ fun AiInspectorSheet(
                 }
             }
 
-            if (analysis != null) {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("ai_analysis_result_card"),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            text = "${analysis.recommendedStage} • ${analysis.estimatedHours} hrs",
-                            style = TabularMetricStyle.copy(
-                                fontSize = MaterialTheme.typography.titleMedium.fontSize,
-                                color = MaterialTheme.colorScheme.primary,
-                            ),
-                        )
-                        Text(
-                            text = analysis.sourceLabel,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            analysis.damageTags.forEach { tag ->
-                                AssistChip(
-                                    onClick = { },
-                                    label = { Text(tag, style = MaterialTheme.typography.labelSmall) },
-                                )
-                            }
-                        }
-                        if (analysis.clearcoatCaution.isNotBlank()) {
-                            Text(
-                                text = analysis.clearcoatCaution,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.secondary,
-                            )
-                        }
-                        if (analysis.customerCareNotes.isNotBlank()) {
-                            Text(
-                                text = analysis.customerCareNotes,
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                onApplyToQuote(analysis)
-                                onDismiss()
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .testTag("apply_ai_to_quote_button"),
-                        ) {
-                            Text("Apply Stage & Hours to Quote")
-                        }
-                    }
-                }
+            state.activeInspection.aiAnalysis?.let { analysis ->
+                AiAnalysisResultCard(
+                    analysis = analysis,
+                    onApply = {
+                        onAction(GlossMarkAction.ApplyAiToQuote(analysis))
+                        onDismiss()
+                    },
+                )
             }
 
             Spacer(modifier = Modifier.height(20.dp))
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AiAnalysisResultCard(
+    analysis: AiWalkaroundAnalysis,
+    onApply: () -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("ai_analysis_result_card"),
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = "${analysis.recommendedStage} • ${analysis.estimatedHours} hrs",
+                style = TabularMetricStyle.copy(
+                    fontSize = MaterialTheme.typography.titleMedium.fontSize,
+                    color = MaterialTheme.colorScheme.primary,
+                ),
+            )
+            Text(
+                text = analysis.sourceLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                analysis.damageTags.forEach { tag ->
+                    AssistChip(onClick = { }, label = { Text(tag, style = MaterialTheme.typography.labelSmall) })
+                }
+            }
+            if (analysis.clearcoatCaution.isNotBlank()) {
+                Text(
+                    text = analysis.clearcoatCaution,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+            }
+            if (analysis.customerCareNotes.isNotBlank()) {
+                Text(text = analysis.customerCareNotes, style = MaterialTheme.typography.bodyMedium)
+            }
+            OutlinedButton(
+                onClick = onApply,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .testTag("apply_ai_to_quote_button"),
+            ) {
+                Text("Apply Stage & Hours to Quote")
+            }
         }
     }
 }
@@ -250,43 +237,25 @@ fun CameraInspectionScreen(
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        hasCameraPermission = granted
-    }
+    ) { granted -> hasCameraPermission = granted }
 
     LaunchedEffect(Unit) {
-        if (!hasCameraPermission) {
-            permissionLauncher.launch(Manifest.permission.CAMERA)
-        }
+        if (!hasCameraPermission) permissionLauncher.launch(Manifest.permission.CAMERA)
     }
+    LaunchedEffect(torchOn, boundCamera) { boundCamera?.cameraControl?.enableTorch(torchOn) }
+    DisposableEffect(Unit) { onDispose { boundCamera?.cameraControl?.enableTorch(false) } }
 
-    LaunchedEffect(torchOn, boundCamera) {
-        boundCamera?.cameraControl?.enableTorch(torchOn)
-    }
-
-    DisposableEffect(Unit) {
-        onDispose {
-            boundCamera?.cameraControl?.enableTorch(false)
-        }
-    }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .testTag("camera_inspection_screen"),
-    ) {
+    Box(modifier = Modifier.fillMaxSize().testTag("camera_inspection_screen")) {
         if (hasCameraPermission) {
             AndroidView(
                 factory = { ctx ->
                     val previewView = PreviewView(ctx)
-                    val cameraProviderFuture = ProcessCameraProvider.getInstance(ctx)
+                    val cameraProviderFuture: ListenableFuture<ProcessCameraProvider> = ProcessCameraProvider.getInstance(ctx)
                     cameraProviderFuture.addListener(
                         {
                             runCatching {
-                                val cameraProvider = cameraProviderFuture.get()
-                                val preview = Preview.Builder().build().also {
-                                    it.surfaceProvider = previewView.surfaceProvider
-                                }
+                                val cameraProvider: ProcessCameraProvider = cameraProviderFuture.get()
+                                val preview = Preview.Builder().build().also { it.surfaceProvider = previewView.surfaceProvider }
                                 val capture = ImageCapture.Builder().build()
                                 imageCapture = capture
                                 cameraProvider.unbindAll()
@@ -309,79 +278,10 @@ fun CameraInspectionScreen(
                 modifier = Modifier.fillMaxSize(),
             )
         } else {
-            Surface(
-                modifier = Modifier.fillMaxSize(),
-                color = MaterialTheme.colorScheme.background,
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(24.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(
-                        text = "Garage Inspection Camera",
-                        style = MaterialTheme.typography.headlineSmall,
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "Grant Camera permission to use live swirl-finder flashlight inspection, or return to pick walkaround photos.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Button(
-                        onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) },
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
-                        Text("Grant Camera Permission")
-                    }
-                }
-            }
+            CameraPermissionRationale(onRequestPermission = { permissionLauncher.launch(Manifest.permission.CAMERA) })
         }
 
-        // Overlay Controls
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(14.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-            ) {
-                IconButton(
-                    onClick = onBack,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .testTag("camera_back_button"),
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Close camera")
-                }
-            }
-
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-            ) {
-                IconButton(
-                    onClick = { torchOn = !torchOn },
-                    modifier = Modifier
-                        .size(48.dp)
-                        .testTag("camera_torch_toggle"),
-                ) {
-                    Icon(
-                        imageVector = if (torchOn) Icons.Default.FlashlightOn else Icons.Default.FlashlightOff,
-                        contentDescription = if (torchOn) "Turn garage flashlight off" else "Turn garage flashlight on",
-                        tint = if (torchOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            }
-        }
+        CameraTopControls(torchOn = torchOn, onBack = onBack, onToggleTorch = { torchOn = !torchOn })
 
         if (hasCameraPermission) {
             Button(
@@ -414,6 +314,62 @@ fun CameraInspectionScreen(
             ) {
                 Icon(Icons.Default.CameraAlt, contentDescription = null)
                 Text(" Capture Panel Photo", modifier = Modifier.padding(start = 8.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun CameraPermissionRationale(onRequestPermission: () -> Unit) {
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(text = "Garage Inspection Camera", style = MaterialTheme.typography.headlineSmall)
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Grant Camera permission for swirl-finder torch inspection, or return to pick walkaround photos.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            Button(onClick = onRequestPermission, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text("Grant Camera Permission")
+            }
+        }
+    }
+}
+
+@Composable
+private fun CameraTopControls(
+    torchOn: Boolean,
+    onBack: () -> Unit,
+    onToggleTorch: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(14.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)) {
+            IconButton(onClick = onBack, modifier = Modifier.size(48.dp).testTag("camera_back_button")) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Close camera")
+            }
+        }
+        Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)) {
+            IconButton(onClick = onToggleTorch, modifier = Modifier.size(48.dp).testTag("camera_torch_toggle")) {
+                Icon(
+                    imageVector = if (torchOn) Icons.Default.FlashlightOn else Icons.Default.FlashlightOff,
+                    contentDescription = if (torchOn) "Turn garage flashlight off" else "Turn garage flashlight on",
+                    tint = if (torchOn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                )
             }
         }
     }
