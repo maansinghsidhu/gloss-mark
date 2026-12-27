@@ -46,11 +46,11 @@
     <string name="action_text_quote">Invia Preventivo SMS</string>
     <string name="action_csv_report">Rapporto CSV</string>
     <string name="pro_pdf_card_title">Certificato PDF e Confronto Personalizzati</string>
-    <string name="pro_pdf_card_desc">Genera un rapporto di condizione in PDF con il marchio dell\\'officina, registro trasparente a 16 zone e firma del cliente.</string>
+    <string name="pro_pdf_card_desc">Genera un rapporto di condizione in PDF con il marchio dell\'officina, registro trasparente a 16 zone e firma del cliente.</string>
     <string name="pro_pdf_preview_sign">Anteprima e Firma Certificato PDF</string>
     <string name="pro_pdf_unlock_cta">Sblocca Pro per PDF Personalizzati</string>
     <string name="csv_export_dialog_title">Esportazione Ispezione CSV</string>
-    <string name="csv_export_dialog_desc">CSV sanificato RFC-4180 pronto per i registri dell\\'officina:</string>
+    <string name="csv_export_dialog_desc">CSV sanificato RFC-4180 pronto per i registri dell\'officina:</string>
     <string name="action_share_csv">Condividi CSV</string>
     <string name="action_generate_share_pdf">Genera e Condividi Certificato PDF</string>
 
@@ -62,7 +62,7 @@
     <string name="ai_apply_to_quote">Applica Fase e Ore al Preventivo</string>
     <string name="camera_capture_cta">Scatta Foto Pannello</string>
     <string name="camera_rationale_title">Fotocamera Ispezione Garage</string>
-    <string name="camera_rationale_desc">Concedi l\\'autorizzazione per la fotocamera per l\\'ispezione con torcia cerca-swirl, o torna a selezionare le foto del veicolo.</string>
+    <string name="camera_rationale_desc">Concedi l\'autorizzazione per la fotocamera per l\'ispezione con torcia cerca-swirl, o torna a selezionare le foto del veicolo.</string>
     <string name="camera_grant_permission">Concedi Permesso Fotocamera</string>
 
     <string name="history_screen_title">Ispezioni Salvate</string>
@@ -81,7 +81,7 @@
     <string name="settings_screen_title">Impostazioni Studio e Pro</string>
     <string name="pro_active_heading">GlossMark Pro Attivo</string>
     <string name="pro_upgrade_cta">Passa a GlossMark Pro</string>
-    <string name="pro_paywall_desc">Sblocca l\\'analizzatore difetti Gemini 2.5 Flash, sincronizzazione Firestore multi-dispositivo, PDF personalizzati e matrici di manodopera.</string>
+    <string name="pro_paywall_desc">Sblocca l\'analizzatore difetti Gemini 2.5 Flash, sincronizzazione Firestore multi-dispositivo, PDF personalizzati e matrici di manodopera.</string>
     <string name="pro_pending_msg">In attesa di conferma Google Play…</string>
     <string name="pro_restore_cta">Ripristina Acquisti</string>
     <string name="pro_debug_preview_title">Anteprima Debug / Pro Offline</string>
