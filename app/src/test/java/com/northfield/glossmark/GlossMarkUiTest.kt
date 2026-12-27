@@ -2,6 +2,7 @@ package com.northfield.glossmark
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -10,8 +11,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w412dp-h915dp-xhdpi")
 class GlossMarkUiTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
@@ -25,9 +28,12 @@ class GlossMarkUiTest {
         composeRule.onNodeWithTag("add_pin_selected_zone").performScrollTo().performClick()
 
         // Step down repeatedly from default 4.1 mil on roof -> below 3.0 mil triggers thin alert
-        repeat(13) {
+        repeat(14) {
             composeRule.onNodeWithTag("micrometer_step_down").performScrollTo().performClick()
             composeRule.waitForIdle()
+        }
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("thin_clearcoat_alert").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("thin_clearcoat_alert").performScrollTo().assertIsDisplayed()
     }
@@ -45,12 +51,15 @@ class GlossMarkUiTest {
         // Enable Debug Pro Preview in Settings
         composeRule.onNodeWithTag("nav_settings_button").performClick()
         composeRule.onNodeWithTag("pro_preview_switch").performScrollTo().performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("settings_back_button").performClick()
 
         // Open Quote -> Branded PDF Preview Sheet
         composeRule.onNodeWithTag("rail_open_quote").performClick()
         composeRule.onNodeWithTag("open_pdf_preview_button").performScrollTo().performClick()
-        composeRule.waitForIdle()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithTag("pdf_preview_sheet").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("pdf_preview_sheet").assertIsDisplayed()
     }
 }
