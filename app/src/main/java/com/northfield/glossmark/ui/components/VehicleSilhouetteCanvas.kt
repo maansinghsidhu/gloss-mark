@@ -306,7 +306,7 @@ private fun DrawScope.drawZoneBox(
                 color = palette.onSurface,
             ),
         )
-        if (measured.size.width <= rect.width - 6f) {
+        if (measured.size.width <= rect.width - 6f && measured.size.height <= rect.height - 4f) {
             drawText(
                 textLayoutResult = measured,
                 topLeft = Offset(

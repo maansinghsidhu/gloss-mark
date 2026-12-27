@@ -43,7 +43,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,6 +61,7 @@ import com.northfield.glossmark.ui.components.FloatingPackageRail
 import com.northfield.glossmark.ui.components.MicrometerScrubber
 import com.northfield.glossmark.ui.components.VehicleSilhouetteCanvas
 import com.northfield.glossmark.ui.components.defectPinColor
+import com.northfield.glossmark.ui.theme.DarkBackground
 import com.northfield.glossmark.ui.theme.TabularMetricStyle
 
 @Composable
@@ -74,8 +75,8 @@ fun WalkaroundScreen(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var showVehicleEditor by remember { mutableStateOf(false) }
-    var selectedDefectType by remember { mutableStateOf(DefectType.SWIRL) }
+    var showVehicleEditor by rememberSaveable { mutableStateOf(false) }
+    var selectedDefectType by rememberSaveable { mutableStateOf(DefectType.SWIRL) }
     val inspection = state.activeInspection
     val selectedZone = state.selectedZone
     val selectedReading = inspection.readings[selectedZone]
@@ -364,7 +365,7 @@ private fun LoggedPinsCard(
                             Text(
                                 text = pin.type.shortCode,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.surface,
+                                color = DarkBackground,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                             )
                         }
@@ -492,7 +493,7 @@ private fun MetricTile(
                 text = label,
                 style = MaterialTheme.typography.bodySmall,
                 color = labelCol,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(text = value, style = TabularMetricStyle.copy(fontSize = MaterialTheme.typography.titleMedium.fontSize, color = valCol))
@@ -510,10 +511,10 @@ private fun VehicleEditDialog(
     onDismiss: () -> Unit,
     onSave: (String, VehicleBodyStyle, String, String) -> Unit,
 ) {
-    var title by remember { mutableStateOf(initialTitle) }
-    var style by remember { mutableStateOf(initialStyle) }
-    var client by remember { mutableStateOf(initialClient) }
-    var plate by remember { mutableStateOf(initialPlate) }
+    var title by rememberSaveable { mutableStateOf(initialTitle) }
+    var style by rememberSaveable { mutableStateOf(initialStyle) }
+    var client by rememberSaveable { mutableStateOf(initialClient) }
+    var plate by rememberSaveable { mutableStateOf(initialPlate) }
 
     AlertDialog(
         onDismissRequest = onDismiss,

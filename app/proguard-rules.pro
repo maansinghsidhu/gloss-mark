@@ -1,7 +1,7 @@
 # GlossMark R8 Full-Mode ProGuard Rules
 
 # Kotlinx Serialization
--keepattributes *Annotation*, InnerClasses
+-keepattributes *Annotation*, InnerClasses, EnclosingMethod, SourceFile, LineNumberTable
 -dontnote kotlinx.serialization.AnnotationsKt
 -keepclassmembers class kotlinx.serialization.json.** {
     *** Companion;
@@ -24,10 +24,20 @@
     kotlinx.serialization.KSerializer serializer(...);
 }
 
+-keepclassmembers enum com.northfield.glossmark.domain.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+
 # Room Database
--keep class * extends androidx.room.RoomDatabase
--keep @androidx.room.Entity class *
+-keep class * extends androidx.room.RoomDatabase {
+    void <init>();
+}
+-keep @androidx.room.Entity class * { *; }
 -dontwarn androidx.room.paging.**
+
+# CameraX
+-keep class androidx.camera.camera2.Camera2Config$DefaultProvider { *; }
 
 # Google Play Billing Library v8
 -keep class com.android.billingclient.api.** { *; }

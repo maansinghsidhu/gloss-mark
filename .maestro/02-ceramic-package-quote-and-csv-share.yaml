@@ -1,0 +1,37 @@
+appId: com.northfield.glossmark
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "rail_open_quote"
+- tapOn:
+    id: "rail_tier_BEST_CERAMIC_PRO"
+- tapOn:
+    id: "rail_open_quote"
+- assertVisible:
+    id: "quote_back_button"
+- scrollUntilVisible:
+    element:
+      id: "addon_WHEEL_CERAMIC"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "addon_WHEEL_CERAMIC"
+- scrollUntilVisible:
+    element:
+      id: "quote_total_text"
+    direction: DOWN
+    timeout: 15000
+- assertVisible:
+    id: "quote_total_text"
+- scrollUntilVisible:
+    element:
+      id: "export_csv_button"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "export_csv_button"
+- assertVisible:
+    id: "csv_preview_content"
+- takeScreenshot: "02-ceramic-package-quote-and-csv-share"
+- tapOn: "Close"

@@ -1,0 +1,37 @@
+appId: com.northfield.glossmark
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "vehicle_silhouette_canvas"
+- assertVisible:
+    id: "zone_chip_HOOD"
+- tapOn:
+    id: "zone_chip_ROOF"
+- scrollUntilVisible:
+    element:
+      id: "add_pin_selected_zone"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "defect_type_RIDS"
+- tapOn:
+    id: "add_pin_selected_zone"
+- scrollUntilVisible:
+    element:
+      id: "micrometer_step_down"
+    direction: DOWN
+    timeout: 15000
+- repeat:
+    times: 13
+    commands:
+      - tapOn:
+          id: "micrometer_step_down"
+- scrollUntilVisible:
+    element:
+      id: "thin_clearcoat_alert"
+    direction: UP
+    timeout: 10000
+- assertVisible:
+    id: "thin_clearcoat_alert"
+- takeScreenshot: "01-vehicle-diagram-pin-and-paint-depth"

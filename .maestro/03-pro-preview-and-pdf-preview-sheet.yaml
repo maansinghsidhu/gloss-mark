@@ -1,0 +1,43 @@
+appId: com.northfield.glossmark
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "nav_settings_button"
+- tapOn:
+    id: "nav_settings_button"
+- assertVisible:
+    id: "pro_status_heading"
+- scrollUntilVisible:
+    element:
+      id: "pro_preview_switch"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "pro_preview_switch"
+- assertVisible: "GlossMark Pro Active"
+- tapOn:
+    id: "settings_back_button"
+- assertVisible:
+    id: "rail_open_quote"
+- tapOn:
+    id: "rail_open_quote"
+- scrollUntilVisible:
+    element:
+      id: "open_pdf_preview_button"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "open_pdf_preview_button"
+- assertVisible:
+    id: "pdf_preview_sheet"
+- assertVisible:
+    id: "signature_pad_canvas"
+- scrollUntilVisible:
+    element:
+      id: "generate_pdf_button"
+    direction: DOWN
+    timeout: 10000
+- assertVisible:
+    id: "generate_pdf_button"
+- takeScreenshot: "03-pro-preview-and-pdf-preview-sheet"

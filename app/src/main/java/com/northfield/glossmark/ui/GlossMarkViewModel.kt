@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.northfield.glossmark.BuildConfig
 import com.northfield.glossmark.GlossMarkApplication
 import com.northfield.glossmark.data.ai.WalkaroundAiAnalyzer
 import com.northfield.glossmark.data.billing.BillingRepository
@@ -269,6 +270,7 @@ class GlossMarkViewModel(
             is GlossMarkAction.LaunchPurchase -> billingRepository.launchPurchase(action.activity, action.plan)
             GlossMarkAction.RestorePurchases -> billingRepository.restorePurchases()
             is GlossMarkAction.SetProPreview -> {
+                if (!BuildConfig.DEBUG) return
                 localProPreviewFlow.value = action.enabled
                 billingRepository.setDebugPreviewOverride(action.enabled)
                 _uiState.update { state ->

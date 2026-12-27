@@ -40,7 +40,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,9 +64,10 @@ fun GarageHistoryScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    var searchQuery by remember { mutableStateOf("") }
-    var showNewDialog by remember { mutableStateOf(false) }
-    var pendingDelete by remember { mutableStateOf<VehicleInspection?>(null) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var showNewDialog by rememberSaveable { mutableStateOf(false) }
+    var pendingDeleteId by rememberSaveable { mutableStateOf<String?>(null) }
+    val pendingDelete = pendingDeleteId?.let { id -> state.allInspections.firstOrNull { it.id == id } }
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json"),
@@ -158,7 +159,7 @@ fun GarageHistoryScreen(
                                 onAction(GlossMarkAction.SelectWalkaround(item.id))
                                 onBack()
                             },
-                            onDelete = { pendingDelete = item },
+                            onDelete = { pendingDeleteId = item.id },
                         )
                     }
                 }
@@ -179,16 +180,16 @@ fun GarageHistoryScreen(
 
     pendingDelete?.let { target ->
         AlertDialog(
-            onDismissRequest = { pendingDelete = null },
+            onDismissRequest = { pendingDeleteId = null },
             title = { Text("Delete Walkaround?") },
             text = { Text("Remove ${target.vehicleTitle} and all its panel readings from local storage?") },
             confirmButton = {
                 Button(onClick = {
                     onAction(GlossMarkAction.DeleteWalkaround(target.id))
-                    pendingDelete = null
+                    pendingDeleteId = null
                 }) { Text("Delete") }
             },
-            dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { pendingDeleteId = null }) { Text("Cancel") } },
         )
     }
 }
@@ -290,9 +291,9 @@ private fun NewWalkaroundDialog(
     onDismiss: () -> Unit,
     onCreate: (String, VehicleBodyStyle, String) -> Unit,
 ) {
-    var title by remember { mutableStateOf("") }
-    var client by remember { mutableStateOf("") }
-    var style by remember { mutableStateOf(VehicleBodyStyle.SEDAN) }
+    var title by rememberSaveable { mutableStateOf("") }
+    var client by rememberSaveable { mutableStateOf("") }
+    var style by rememberSaveable { mutableStateOf(VehicleBodyStyle.SEDAN) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
