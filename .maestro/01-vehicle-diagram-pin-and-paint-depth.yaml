@@ -22,8 +22,9 @@ appId: com.northfield.glossmark
       id: "micrometer_step_down"
     direction: DOWN
     timeout: 15000
+- scroll
 - repeat:
-    times: 13
+    times: 12
     commands:
       - tapOn:
           id: "micrometer_step_down"
