@@ -28,7 +28,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.northfield.glossmark.R
 import com.northfield.glossmark.data.export.SignatureStroke
 
 @Composable
@@ -51,14 +53,14 @@ fun SignaturePadCanvas(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Customer Sign-Off Pad",
+                text = stringResource(R.string.signature_pad_title),
                 style = MaterialTheme.typography.titleSmall,
             )
             TextButton(
                 onClick = onClear,
                 modifier = Modifier.testTag("signature_clear_button"),
             ) {
-                Text("Clear")
+                Text(stringResource(R.string.signature_clear))
             }
         }
         Box(

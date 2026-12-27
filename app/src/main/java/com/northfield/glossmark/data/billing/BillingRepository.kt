@@ -13,6 +13,7 @@ import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
+import com.northfield.glossmark.BuildConfig
 import com.northfield.glossmark.data.local.PreferencesRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -150,7 +151,7 @@ class PlayBillingRepository(
         scope.launch {
             preferencesRepository.preferencesFlow.collect { prefs ->
                 if (!hasLocalPreviewMutation) {
-                    previewOverride = prefs.proPreviewEnabled
+                    previewOverride = BuildConfig.DEBUG && prefs.proPreviewEnabled
                     recomputeEntitlement()
                 }
             }
@@ -199,7 +200,7 @@ class PlayBillingRepository(
         if (!runCatching { billingClient.isReady }.getOrDefault(false) || details == null) {
             _entitlementState.update {
                 it.copy(
-                    statusMessage = "Play Store billing unavailable. Use Debug Pro Preview to test Pro tools.",
+                    statusMessage = "Google Play billing is currently unavailable. Check Play Store connection and try again.",
                 )
             }
             return
@@ -209,9 +210,13 @@ class PlayBillingRepository(
             .setProductDetails(details)
         if (plan.isSubscription) {
             val offerToken = details.subscriptionOfferDetails?.firstOrNull()?.offerToken
-            if (offerToken != null) {
-                productParamsBuilder.setOfferToken(offerToken)
+            if (offerToken == null) {
+                _entitlementState.update {
+                    it.copy(statusMessage = "Subscription offer unavailable right now.")
+                }
+                return
             }
+            productParamsBuilder.setOfferToken(offerToken)
         }
         val flowParams = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(listOf(productParamsBuilder.build()))
@@ -236,6 +241,7 @@ class PlayBillingRepository(
     }
 
     override fun setDebugPreviewOverride(enabled: Boolean) {
+        if (!BuildConfig.DEBUG) return
         hasLocalPreviewMutation = true
         previewOverride = enabled
         recomputeEntitlement()
@@ -320,7 +326,7 @@ class PlayBillingRepository(
         _entitlementState.update {
             it.copy(
                 isPendingPurchase = hasPending,
-                activeProductId = foundPurchasedId ?: it.activeProductId,
+                activeProductId = foundPurchasedId,
                 statusMessage = when {
                     hasPending -> "Purchase is pending Google Play confirmation."
                     fromRestore && liveProOwned -> "Pro entitlement restored from Google Play."
@@ -351,7 +357,7 @@ class PlayBillingRepository(
                     ?.firstOrNull()
                     ?.pricingPhases
                     ?.pricingPhaseList
-                    ?.firstOrNull()
+                    ?.lastOrNull()
                     ?.formattedPrice
                     ?: plan.fallbackPrice
             } else {

@@ -3,11 +3,103 @@
     <string name="app_name">GlossMark</string>
     <string name="tile_inspect_label">فحص GlossMark</string>
     <string name="shortcut_new_sedan_short">سيدان جديدة</string>
-    <string name="shortcut_new_sedan_long">فحص شامل لسيدان جديدة</string>
+    <string name="shortcut_new_sedan_long">جولة سيدان جديدة</string>
     <string name="shortcut_quick_depth_short">سمك الطلاء</string>
     <string name="shortcut_quick_depth_long">سجل سمك الطلاء السريع</string>
+
+    <string name="offline_ready_badge" formatted="false">وضع الجراج بدون اتصال 100%</string>
+    <string name="thin_clearcoat_warning">طبقة شفافة رقيقة (&lt;3.0 ميل / &lt;75 ميكرون) — تجنب التلميع الكثيف</string>
+    <string name="micrometer_unmeasured_hint">اضغط على المسار أو + / - لتسجيل القراءة</string>
+    <string name="micrometer_unit_label">الوحدة: %1$s</string>
+    <string name="micrometer_zone_depth">سمك طلاء %1$s</string>
+
+    <string name="kpi_lowest_paint">أقل طلاء</string>
+    <string name="kpi_defect_pins">دبابيس العيوب</string>
+    <string name="kpi_est_labor">العمالة المقدرة</string>
+    <string name="action_ai_scan">فحص بالذكاء الاصطناعي</string>
+    <string name="action_torch_cam">كاميرا المصباح</string>
+    <string name="zone_prefix_label">المنطقة: %1$s</string>
+    <string name="tap_to_drop_on">الضغط للإسقاط مفعّل</string>
+    <string name="tap_to_select">اضغط للاختيار</string>
+    <string name="drop_pin_cta">إسقاط دبوس %1$s على %2$s</string>
+    <string name="logged_pins_header">الدبابيس المسجلة %1$s (%2$d)</string>
+    <string name="vehicle_client_details_title">تفاصيل المركبة والعميل</string>
+    <string name="label_year_make_model">السنة / الصنع / الطراز</string>
+    <string name="label_client_name">اسم العميل</string>
+    <string name="label_plate_vin">لوحة السيارة / آخر 6 أرقام من الشاصيه</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_close">إغلاق</string>
+    <string name="action_delete">حذف</string>
+
+    <string name="rail_open_quote">عرض سعر</string>
+    <string name="signature_pad_title">لوحة توقيع العميل</string>
+    <string name="signature_clear">مسح</string>
+
     <string name="quote_builder_title">عرض السيراميك والتصحيح</string>
+    <string name="quote_tier_section_title">فئة الحماية والتصحيح</string>
+    <string name="sku_margin_target">هدف هامش SKU</string>
+    <string name="shop_hourly_rate_label">سعر الساعة للورشة</string>
+    <string name="correction_hours_label">ساعات التصحيح</string>
+    <string name="quote_customer_total">إجمالي العميل</string>
+    <string name="quote_gross_profit">إجمالي الربح المقدر (باستثناء تكلفة SKU)</string>
+    <string name="action_text_quote">إرسال عرض نصي</string>
+    <string name="action_csv_report">تقرير CSV</string>
+    <string name="pro_pdf_card_title">شهادة PDF ومقارنة بشعار الورشة</string>
+    <string name="pro_pdf_card_desc">ينشئ تقرير حالة PDF بشعار الورشة، سجل الطبقة الشفافة بـ 16 منطقة، وتوقيع العميل.</string>
+    <string name="pro_pdf_preview_sign">معاينة وتوقيع شهادة PDF</string>
+    <string name="pro_pdf_unlock_cta">فتح النسخة الاحترافية لملفات PDF ذات الشعار</string>
+    <string name="csv_export_dialog_title">تصدير فحص CSV</string>
+    <string name="csv_export_dialog_desc">ملف CSV معقم متوافق مع معيار RFC-4180 وجاهز لسجلات الورشة:</string>
+    <string name="action_share_csv">مشاركة CSV</string>
+    <string name="action_generate_share_pdf">إنشاء ومشاركة شهادة PDF</string>
+
+    <string name="ai_sheet_title">محلل العيوب Gemini 2.5 Flash</string>
+    <string name="ai_sheet_subtitle">اختر ما يصل إلى 4 صور للجولة أو استخدم كاميرا مصباح الجراج للحصول على وسوم العيوب والساعات المنظمة.</string>
+    <string name="ai_photos_count">الصور (%1$d/4)</string>
+    <string name="ai_analyzing_progress">جاري تحليل الطبقة الشفافة…</string>
+    <string name="ai_analyze_cta">تحليل اللوحة وتقدير المرحلة</string>
+    <string name="ai_apply_to_quote">تطبيق المرحلة والساعات على عرض السعر</string>
+    <string name="camera_capture_cta">التقاط صورة للوحة</string>
+    <string name="camera_rationale_title">كاميرا فحص الجراج</string>
+    <string name="camera_rationale_desc">امنح إذن الكاميرا لفحص المصباح كاشف الدوامات، أو عد لاختيار صور الجولة.</string>
+    <string name="camera_grant_permission">منح إذن الكاميرا</string>
+
+    <string name="history_screen_title">الجولات المحفوظة</string>
+    <string name="history_search_label">بحث عن المركبات أو العملاء</string>
+    <string name="history_export_json">تصدير JSON</string>
+    <string name="history_import_json">استيراد JSON</string>
+    <string name="history_empty_title">لا توجد جولات مطابقة</string>
+    <string name="history_empty_desc">اضغط على + لبدء جولة جديدة لسيدان أو SUV أو شاحنة.</string>
+    <string name="history_new_dialog_title">جولة مركبة جديدة</string>
+    <string name="history_vehicle_hint">المركبة (مثال: BMW M3 2023)</string>
+    <string name="history_client_optional">اسم العميل (اختياري)</string>
+    <string name="history_create_cta">بدء الجولة</string>
+    <string name="history_delete_title">حذف الجولة؟</string>
+    <string name="history_delete_desc">إزالة %1$s وجميع قراءات اللوحات الخاصة بها من التخزين المحلي؟</string>
+
+    <string name="settings_screen_title">إعدادات الاستوديو والمحترفين</string>
+    <string name="pro_active_heading">GlossMark Pro مفعل</string>
     <string name="pro_upgrade_cta">الترقية إلى GlossMark Pro</string>
-    <string name="offline_ready_badge" formatted="false">وضع الورشة بدون إنترنت 100%</string>
-    <string name="thin_clearcoat_warning">طبقة شفافة رقيقة (&lt;3.0 mil / &lt;75 µm) — تجنب التلميع الخشن</string>
+    <string name="pro_paywall_desc">افتح محلل العيوب Gemini 2.5 Flash، ومزامنة Firestore المتعددة للأجهزة، وملفات PDF ذات الشعار، ومصفوفات العمالة.</string>
+    <string name="pro_pending_msg">في انتظار تأكيد Google Play…</string>
+    <string name="pro_restore_cta">استعادة المشتريات</string>
+    <string name="pro_debug_preview_title">معاينة التصحيح / المحترفين بدون اتصال</string>
+    <string name="pro_debug_preview_desc">اختبر شهادات PDF الاحترافية ومصفوفة معدلات العمالة دون اتصال في بناء التصحيح</string>
+    <string name="cloud_sync_local_desc">وضع الأولوية المحلية مفعل. سجل الدخول بـ Google فقط إذا كنت تريد مزامنة السحابية عبر عدة أجهزة لوحية.</string>
+    <string name="cloud_sync_now">مزامنة الآن</string>
+    <string name="cloud_syncing">جاري المزامنة…</string>
+    <string name="cloud_sign_out">تسجيل الخروج</string>
+    <string name="cloud_sign_in_google">تسجيل الدخول بـ Google للمزامنة السحابية</string>
+    <string name="appearance_section_title">العرض وحدات الميكروميتر</string>
+    <string name="dynamic_color_label">الألوان الديناميكية Material You</string>
+    <string name="shop_profile_section_title">هوية الورشة ومصفوفة العمالة</string>
+    <string name="shop_name_label">اسم الورشة</string>
+    <string name="tech_name_label">اسم الفني</string>
+    <string name="default_hourly_rate_label">سعر الساعة الافتراضي ($/ساعة)</string>
+    <string name="save_studio_profile">حفظ ملف الاستوديو</string>
+    <string name="label_sedan_rate">سيدان $</string>
+    <string name="label_suv_rate">SUV $</string>
+    <string name="label_truck_rate">شاحنة $</string>
+    <string name="save_labor_matrix">حفظ مصفوفة أسعار عمالة المحترفين</string>
 </resources>

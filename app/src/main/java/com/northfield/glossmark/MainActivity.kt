@@ -62,7 +62,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        captureIntent(intent)
+        if (savedInstanceState == null) {
+            captureIntent(intent)
+        }
 
         setContent {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -74,7 +76,9 @@ class MainActivity : ComponentActivity() {
                 launchInspectionId = pendingLaunchInspectionId,
                 onConsumeLaunchAction = {
                     pendingLaunchAction = null
+                    pendingLaunchTorch = false
                     pendingLaunchInspectionId = null
+                    setIntent(Intent(this, MainActivity::class.java))
                 },
             )
         }

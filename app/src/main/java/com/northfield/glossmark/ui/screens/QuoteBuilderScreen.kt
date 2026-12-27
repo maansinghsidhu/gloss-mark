@@ -45,15 +45,20 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.northfield.glossmark.R
 import com.northfield.glossmark.domain.CeramicSku
 import com.northfield.glossmark.domain.PackageTier
 import com.northfield.glossmark.domain.PaintDepthMath
@@ -86,14 +91,14 @@ fun QuoteBuilderScreen(
     val config = inspection.quoteConfig
     val breakdown = state.quoteBreakdown
     val isPro = state.entitlement.isProUnlocked
-    var showPdfSheet by remember { mutableStateOf(false) }
+    var showPdfSheet by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Ceramic & Correction Quote") },
+                title = { Text(stringResource(R.string.quote_builder_title)) },
                 navigationIcon = {
                     IconButton(
                         onClick = onBack,
@@ -115,7 +120,7 @@ fun QuoteBuilderScreen(
                 .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text("Protection & Correction Tier", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.quote_tier_section_title), style = MaterialTheme.typography.titleMedium)
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -246,7 +251,7 @@ private fun CeramicSkuCard(
                 }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("SKU Margin Target", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.sku_margin_target), style = MaterialTheme.typography.bodyMedium)
                 Text("${config.ceramicMarginPercent.roundToInt()}%", style = TabularMetricStyle)
             }
             Slider(
@@ -276,7 +281,7 @@ private fun LaborSteppersCard(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             StepperRow(
-                label = "Shop Hourly Rate",
+                label = stringResource(R.string.shop_hourly_rate_label),
                 valueText = PricingEngine.formatUsd(config.hourlyRateUsd) + "/hr",
                 onMinus = { onAction(GlossMarkAction.UpdateHourlyRate(config.hourlyRateUsd - 5.0)) },
                 onPlus = { onAction(GlossMarkAction.UpdateHourlyRate(config.hourlyRateUsd + 5.0)) },
@@ -284,7 +289,7 @@ private fun LaborSteppersCard(
                 plusTag = "rate_plus_button",
             )
             StepperRow(
-                label = "Correction Hours",
+                label = stringResource(R.string.correction_hours_label),
                 valueText = "${breakdown.estimatedCorrectionHours} hrs",
                 onMinus = {
                     onAction(GlossMarkAction.UpdateHoursOverride((breakdown.estimatedCorrectionHours - 0.5).coerceAtLeast(1.0)))
@@ -327,7 +332,7 @@ private fun QuoteBreakdownCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Customer Total", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.quote_customer_total), style = MaterialTheme.typography.titleMedium)
                 Text(
                     text = PricingEngine.formatUsd(breakdown.totalUsd),
                     style = TabularMetricStyle.copy(
@@ -337,7 +342,10 @@ private fun QuoteBreakdownCard(
                     modifier = Modifier.testTag("quote_total_text"),
                 )
             }
-            SummaryLine("Est. Gross Profit (excl. SKU cost)", PricingEngine.formatUsd(breakdown.estimatedProfitUsd))
+            SummaryLine(
+                stringResource(R.string.quote_gross_profit),
+                PricingEngine.formatUsd(breakdown.estimatedProfitUsd),
+            )
         }
     }
 }
@@ -368,7 +376,7 @@ private fun FreeExportButtonsRow(
                 .testTag("share_text_summary_button"),
         ) {
             Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(" Text Quote", modifier = Modifier.padding(start = 6.dp))
+            Text(" " + stringResource(R.string.action_text_quote), modifier = Modifier.padding(start = 6.dp))
         }
         OutlinedButton(
             onClick = onOpenCsvPreview,
@@ -378,7 +386,7 @@ private fun FreeExportButtonsRow(
                 .testTag("export_csv_button"),
         ) {
             Icon(Icons.Default.Description, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(" CSV Report", modifier = Modifier.padding(start = 6.dp))
+            Text(" " + stringResource(R.string.action_csv_report), modifier = Modifier.padding(start = 6.dp))
         }
     }
 }
@@ -404,13 +412,17 @@ private fun ProPdfCertificateCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Branded PDF Certificate & Comparison", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                Text(
+                    stringResource(R.string.pro_pdf_card_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f),
+                )
                 if (!isPro) {
                     Icon(Icons.Default.Lock, contentDescription = "Pro feature locked", tint = MaterialTheme.colorScheme.secondary)
                 }
             }
             Text(
-                text = "Generates a shop-branded PDF condition report, 16-zone clearcoat log, and customer signature.",
+                text = stringResource(R.string.pro_pdf_card_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -423,7 +435,11 @@ private fun ProPdfCertificateCard(
             ) {
                 Icon(Icons.Default.PictureAsPdf, contentDescription = null)
                 Text(
-                    text = if (isPro) "Preview & Sign PDF Certificate" else "Unlock Pro for Branded PDFs",
+                    text = if (isPro) {
+                        stringResource(R.string.pro_pdf_preview_sign)
+                    } else {
+                        stringResource(R.string.pro_pdf_unlock_cta)
+                    },
                     modifier = Modifier.padding(start = 8.dp),
                 )
             }
@@ -431,6 +447,7 @@ private fun ProPdfCertificateCard(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun CsvPreviewDialog(
     csvText: String,
@@ -439,15 +456,16 @@ private fun CsvPreviewDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("CSV Inspection Export") },
+        title = { Text(stringResource(R.string.csv_export_dialog_title)) },
         text = {
             Column(
                 modifier = Modifier
+                    .semantics { testTagsAsResourceId = true }
                     .heightIn(max = 320.dp)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("Sanitized RFC-4180 CSV ready for shop records:", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.csv_export_dialog_desc), style = MaterialTheme.typography.bodySmall)
                 Text(
                     text = csvText,
                     style = TabularMetricStyle.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize),
@@ -456,14 +474,20 @@ private fun CsvPreviewDialog(
             }
         },
         confirmButton = {
-            Button(onClick = onShareCsv, modifier = Modifier.testTag("share_csv_confirm_button")) {
-                Text("Share CSV")
+            Button(
+                onClick = onShareCsv,
+                modifier = Modifier
+                    .semantics { testTagsAsResourceId = true }
+                    .testTag("share_csv_confirm_button"),
+            ) {
+                Text(stringResource(R.string.action_share_csv))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun PdfPreviewBottomSheet(
     state: GlossMarkUiState,
@@ -486,6 +510,7 @@ private fun PdfPreviewBottomSheet(
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
             modifier = Modifier
                 .fillMaxWidth()
+                .semantics { testTagsAsResourceId = true }
                 .testTag("pdf_preview_sheet"),
         ) {
             Column(
@@ -506,7 +531,7 @@ private fun PdfPreviewBottomSheet(
                         modifier = Modifier.weight(1f),
                     )
                     TextButton(onClick = onDismiss) {
-                        Text("Close")
+                        Text(stringResource(R.string.action_close))
                     }
                 }
                 Surface(
@@ -545,7 +570,7 @@ private fun PdfPreviewBottomSheet(
                         .heightIn(min = 48.dp)
                         .testTag("generate_pdf_button"),
                 ) {
-                    Text("Generate & Share PDF Certificate")
+                    Text(stringResource(R.string.action_generate_share_pdf))
                 }
             }
         }

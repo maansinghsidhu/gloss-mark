@@ -43,13 +43,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.northfield.glossmark.R
 import com.northfield.glossmark.domain.DefectPin
 import com.northfield.glossmark.domain.DefectType
 import com.northfield.glossmark.domain.PaintDepthMath
@@ -61,6 +63,7 @@ import com.northfield.glossmark.ui.components.FloatingPackageRail
 import com.northfield.glossmark.ui.components.MicrometerScrubber
 import com.northfield.glossmark.ui.components.VehicleSilhouetteCanvas
 import com.northfield.glossmark.ui.components.defectPinColor
+import com.northfield.glossmark.ui.theme.DarkBackground
 import com.northfield.glossmark.ui.theme.TabularMetricStyle
 
 @Composable
@@ -74,8 +77,8 @@ fun WalkaroundScreen(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var showVehicleEditor by remember { mutableStateOf(false) }
-    var selectedDefectType by remember { mutableStateOf(DefectType.SWIRL) }
+    var showVehicleEditor by rememberSaveable { mutableStateOf(false) }
+    var selectedDefectType by rememberSaveable { mutableStateOf(DefectType.SWIRL) }
     val inspection = state.activeInspection
     val selectedZone = state.selectedZone
     val selectedReading = inspection.readings[selectedZone]
@@ -204,9 +207,24 @@ private fun WalkaroundKpiStrip(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        MetricTile(label = "Lowest Paint", value = lowestReading, isAlert = hasThinAlert, modifier = Modifier.weight(1f))
-        MetricTile(label = "Defect Pins", value = "$defectsCount", isAlert = false, modifier = Modifier.weight(1f))
-        MetricTile(label = "Est. Labor", value = "${hours}h", isAlert = false, modifier = Modifier.weight(1f))
+        MetricTile(
+            label = stringResource(R.string.kpi_lowest_paint),
+            value = lowestReading,
+            isAlert = hasThinAlert,
+            modifier = Modifier.weight(1f),
+        )
+        MetricTile(
+            label = stringResource(R.string.kpi_defect_pins),
+            value = "$defectsCount",
+            isAlert = false,
+            modifier = Modifier.weight(1f),
+        )
+        MetricTile(
+            label = stringResource(R.string.kpi_est_labor),
+            value = "${hours}h",
+            isAlert = false,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
@@ -241,7 +259,7 @@ private fun BodyStyleAndAiRow(
                 .testTag("open_ai_inspector_button"),
         ) {
             Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(" AI Scan", modifier = Modifier.padding(start = 4.dp))
+            Text(" " + stringResource(R.string.action_ai_scan), modifier = Modifier.padding(start = 4.dp))
         }
         OutlinedButton(
             onClick = onOpenCameraInspect,
@@ -251,7 +269,7 @@ private fun BodyStyleAndAiRow(
                 .testTag("open_camera_inspect_button"),
         ) {
             Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(" Torch Cam", modifier = Modifier.padding(start = 4.dp))
+            Text(" " + stringResource(R.string.action_torch_cam), modifier = Modifier.padding(start = 4.dp))
         }
     }
 }
@@ -282,14 +300,22 @@ private fun ZonePinLoggerCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Zone: ${selectedZone.displayName}",
+                    text = stringResource(R.string.zone_prefix_label, selectedZone.displayName),
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.weight(1f),
                 )
                 FilterChip(
                     selected = pinDropType != null,
                     onClick = onTogglePinDropMode,
-                    label = { Text(if (pinDropType != null) "Tap-to-Drop ON" else "Tap-to-Select") },
+                    label = {
+                        Text(
+                            if (pinDropType != null) {
+                                stringResource(R.string.tap_to_drop_on)
+                            } else {
+                                stringResource(R.string.tap_to_select)
+                            },
+                        )
+                    },
                     modifier = Modifier
                         .heightIn(min = 48.dp)
                         .testTag("toggle_pin_drop_mode"),
@@ -323,7 +349,11 @@ private fun ZonePinLoggerCard(
             ) {
                 Icon(Icons.Default.AddCircleOutline, contentDescription = null)
                 Text(
-                    text = "Drop ${selectedDefectType.displayName} Pin on ${selectedZone.shortLabel}",
+                    text = stringResource(
+                        R.string.drop_pin_cta,
+                        selectedDefectType.displayName,
+                        selectedZone.shortLabel,
+                    ),
                     modifier = Modifier.padding(start = 6.dp),
                 )
             }
@@ -348,7 +378,10 @@ private fun LoggedPinsCard(
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text(text = "${zone.shortLabel} Logged Pins (${pins.size})", style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = stringResource(R.string.logged_pins_header, zone.shortLabel, pins.size),
+                style = MaterialTheme.typography.titleSmall,
+            )
             pins.forEach { pin ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -364,7 +397,7 @@ private fun LoggedPinsCard(
                             Text(
                                 text = pin.type.shortCode,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.surface,
+                                color = DarkBackground,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                             )
                         }
@@ -492,7 +525,7 @@ private fun MetricTile(
                 text = label,
                 style = MaterialTheme.typography.bodySmall,
                 color = labelCol,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(text = value, style = TabularMetricStyle.copy(fontSize = MaterialTheme.typography.titleMedium.fontSize, color = valCol))
@@ -510,34 +543,34 @@ private fun VehicleEditDialog(
     onDismiss: () -> Unit,
     onSave: (String, VehicleBodyStyle, String, String) -> Unit,
 ) {
-    var title by remember { mutableStateOf(initialTitle) }
-    var style by remember { mutableStateOf(initialStyle) }
-    var client by remember { mutableStateOf(initialClient) }
-    var plate by remember { mutableStateOf(initialPlate) }
+    var title by rememberSaveable { mutableStateOf(initialTitle) }
+    var style by rememberSaveable { mutableStateOf(initialStyle) }
+    var client by rememberSaveable { mutableStateOf(initialClient) }
+    var plate by rememberSaveable { mutableStateOf(initialPlate) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Vehicle & Client Details") },
+        title = { Text(stringResource(R.string.vehicle_client_details_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Year / Make / Model") },
+                    label = { Text(stringResource(R.string.label_year_make_model)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = client,
                     onValueChange = { client = it },
-                    label = { Text("Client Name") },
+                    label = { Text(stringResource(R.string.label_client_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = plate,
                     onValueChange = { plate = it },
-                    label = { Text("Plate / Last 6 VIN") },
+                    label = { Text(stringResource(R.string.label_plate_vin)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -553,7 +586,15 @@ private fun VehicleEditDialog(
                 }
             }
         },
-        confirmButton = { Button(onClick = { onSave(title, style, client, plate) }) { Text("Save") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = {
+            Button(onClick = { onSave(title, style, client, plate) }) {
+                Text(stringResource(R.string.action_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        },
     )
 }

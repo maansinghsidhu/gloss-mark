@@ -2,12 +2,104 @@
 <resources>
     <string name="app_name">GlossMark</string>
     <string name="tile_inspect_label">GlossMark निरीक्षण</string>
-    <string name="shortcut_new_sedan_short">नया सेडान</string>
-    <string name="shortcut_new_sedan_long">नया सेडान वॉकअराउंड निरीक्षण</string>
+    <string name="shortcut_new_sedan_short">नई सेडान</string>
+    <string name="shortcut_new_sedan_long">नई सेडान वॉकअराउंड</string>
     <string name="shortcut_quick_depth_short">पेंट गहराई</string>
     <string name="shortcut_quick_depth_long">त्वरित पेंट गहराई लॉग</string>
-    <string name="quote_builder_title">सेरेमिक और करेक्शन कोटेशन</string>
-    <string name="pro_upgrade_cta">GlossMark Pro में अपग्रेड करें</string>
+
     <string name="offline_ready_badge" formatted="false">100% ऑफ़लाइन गैराज मोड</string>
-    <string name="thin_clearcoat_warning">पतली क्लियरकोट (&lt;3.0 mil / &lt;75 µm) — भारी कटिंग से बचें</string>
+    <string name="thin_clearcoat_warning">पतली क्लियरकोट (&lt;3.0 मिल / &lt;75 µm) — भारी कंपाउंडिंग से बचें</string>
+    <string name="micrometer_unmeasured_hint">रीडिंग दर्ज करने के लिए ट्रैक या + / - टैप करें</string>
+    <string name="micrometer_unit_label">इकाई: %1$s</string>
+    <string name="micrometer_zone_depth">%1$s पेंट गहराई</string>
+
+    <string name="kpi_lowest_paint">सबसे कम पेंट</string>
+    <string name="kpi_defect_pins">डिफेक्ट पिन</string>
+    <string name="kpi_est_labor">अनुमानित श्रम</string>
+    <string name="action_ai_scan">एआई स्कैन</string>
+    <string name="action_torch_cam">टार्च कैम</string>
+    <string name="zone_prefix_label">जोन: %1$s</string>
+    <string name="tap_to_drop_on">टैप-टू-ड्रॉप चालू</string>
+    <string name="tap_to_select">चुनने के लिए टैप करें</string>
+    <string name="drop_pin_cta">%2$s पर %1$s पिन ड्रॉप करें</string>
+    <string name="logged_pins_header">%1$s लॉग किए गए पिन (%2$d)</string>
+    <string name="vehicle_client_details_title">वाहन और ग्राहक विवरण</string>
+    <string name="label_year_make_model">वर्ष / मेक / मॉडल</string>
+    <string name="label_client_name">ग्राहक का नाम</string>
+    <string name="label_plate_vin">प्लेट / अंतिम 6 VIN</string>
+    <string name="action_save">सहेजें</string>
+    <string name="action_cancel">रद्द करें</string>
+    <string name="action_close">बंद करें</string>
+    <string name="action_delete">हटाएं</string>
+
+    <string name="rail_open_quote">कोट</string>
+    <string name="signature_pad_title">ग्राहक हस्ताक्षर पैड</string>
+    <string name="signature_clear">साफ करें</string>
+
+    <string name="quote_builder_title">सेरेमिक और करेक्शन कोट</string>
+    <string name="quote_tier_section_title">सुरक्षा और सुधार स्तर</string>
+    <string name="sku_margin_target">SKU मार्जिन लक्ष्य</string>
+    <string name="shop_hourly_rate_label">शॉप प्रति घंटा दर</string>
+    <string name="correction_hours_label">सुधार के घंटे</string>
+    <string name="quote_customer_total">ग्राहक कुल</string>
+    <string name="quote_gross_profit">अनुमानित सकल लाभ (SKU लागत छोड़कर)</string>
+    <string name="action_text_quote">टेक्स्ट कोट</string>
+    <string name="action_csv_report">CSV रिपोर्ट</string>
+    <string name="pro_pdf_card_title">ब्रांडेड PDF प्रमाण पत्र और तुलना</string>
+    <string name="pro_pdf_card_desc">शॉप-ब्रांडेड PDF स्थिति रिपोर्ट, 16-जोन क्लियरकोट लॉग और ग्राहक हस्ताक्षर उत्पन्न करता है।</string>
+    <string name="pro_pdf_preview_sign">PDF प्रमाण पत्र पूर्वावलोकन और हस्ताक्षर करें</string>
+    <string name="pro_pdf_unlock_cta">ब्रांडेड PDF के लिए प्रो अनलॉक करें</string>
+    <string name="csv_export_dialog_title">CSV निरीक्षण निर्यात</string>
+    <string name="csv_export_dialog_desc">शॉप रिकॉर्ड के लिए तैयार सैनिटाइज्ड RFC-4180 CSV:</string>
+    <string name="action_share_csv">CSV साझा करें</string>
+    <string name="action_generate_share_pdf">PDF प्रमाण पत्र उत्पन्न और साझा करें</string>
+
+    <string name="ai_sheet_title">Gemini 2.5 Flash डिफेक्ट विश्लेषक</string>
+    <string name="ai_sheet_subtitle">संरचित डिफेक्ट टैग और घंटों के लिए अधिकतम 4 वॉकअराउंड तस्वीरें चुनें या गैराज टॉर्च कैमरे का उपयोग करें।</string>
+    <string name="ai_photos_count">तस्वीरें (%1$d/4)</string>
+    <string name="ai_analyzing_progress">क्लियरकोट का विश्लेषण किया जा रहा है…</string>
+    <string name="ai_analyze_cta">पैनल का विश्लेषण करें और चरण का अनुमान लगाएं</string>
+    <string name="ai_apply_to_quote">कोट में चरण और घंटे लागू करें</string>
+    <string name="camera_capture_cta">पैनल की तस्वीर लें</string>
+    <string name="camera_rationale_title">गैराज निरीक्षण कैमरा</string>
+    <string name="camera_rationale_desc">स्वर्ल-फाइंडर टॉर्च निरीक्षण के लिए कैमरा अनुमति दें, या वॉकअराउंड तस्वीरें चुनने के लिए लौटें।</string>
+    <string name="camera_grant_permission">कैमरा अनुमति दें</string>
+
+    <string name="history_screen_title">सहेजे गए वॉकअराउंड</string>
+    <string name="history_search_label">वाहन या ग्राहकों को खोजें</string>
+    <string name="history_export_json">JSON निर्यात करें</string>
+    <string name="history_import_json">JSON आयात करें</string>
+    <string name="history_empty_title">कोई मेल खाने वाले वॉकअराउंड नहीं</string>
+    <string name="history_empty_desc">नई सेडान, SUV, या ट्रक वॉकअराउंड शुरू करने के लिए + टैप करें।</string>
+    <string name="history_new_dialog_title">नया वाहन वॉकअराउंड</string>
+    <string name="history_vehicle_hint">वाहन (उदा. 2023 BMW M3)</string>
+    <string name="history_client_optional">ग्राहक का नाम (वैकल्पिक)</string>
+    <string name="history_create_cta">वॉकअराउंड शुरू करें</string>
+    <string name="history_delete_title">वॉकअराउंड हटाएं?</string>
+    <string name="history_delete_desc">%1$s और उसके सभी पैनल रीडिंग को स्थानीय स्टोरेज से हटाएं?</string>
+
+    <string name="settings_screen_title">स्टूडियो सेटिंग्स और प्रो</string>
+    <string name="pro_active_heading">GlossMark प्रो सक्रिय</string>
+    <string name="pro_upgrade_cta">GlossMark प्रो में अपग्रेड करें</string>
+    <string name="pro_paywall_desc">Gemini 2.5 Flash डिफेक्ट विश्लेषक, मल्टी-डिवाइस फ़ायरस्टोर सिंक, ब्रांडेड PDF और लेबर मैट्रिक्स अनलॉक करें।</string>
+    <string name="pro_pending_msg">Google Play पुष्टि की प्रतीक्षा की जा रही है…</string>
+    <string name="pro_restore_cta">खरीदारी पुनर्स्थापित करें</string>
+    <string name="pro_debug_preview_title">डिबग / ऑफ़लाइन प्रो पूर्वावलोकन</string>
+    <string name="pro_debug_preview_desc">डिबग बिल्ड में ऑफ़लाइन प्रो PDF प्रमाण पत्र और लेबर मैट्रिक्स का परीक्षण करें</string>
+    <string name="cloud_sync_local_desc">स्थानीय-प्रथम मोड सक्रिय। यदि आप मल्टी-टैबलेट क्लाउड सिंक चाहते हैं तो केवल Google से साइन इन करें।</string>
+    <string name="cloud_sync_now">अभी सिंक करें</string>
+    <string name="cloud_syncing">सिंक हो रहा है…</string>
+    <string name="cloud_sign_out">साइन आउट करें</string>
+    <string name="cloud_sign_in_google">क्लाउड सिंक के लिए Google से साइन इन करें</string>
+    <string name="appearance_section_title">डिसप्ले और माइक्रोमीटर इकाइयां</string>
+    <string name="dynamic_color_label">मटेरियल यू डायनेमिक कलर</string>
+    <string name="shop_profile_section_title">शॉप पहचान और लेबर मैट्रिक्स</string>
+    <string name="shop_name_label">शॉप का नाम</string>
+    <string name="tech_name_label">तकनीशियन का नाम</string>
+    <string name="default_hourly_rate_label">डिफ़ॉल्ट प्रति घंटा दर ($/hr)</string>
+    <string name="save_studio_profile">स्टूडियो प्रोफाइल सहेजें</string>
+    <string name="label_sedan_rate">सेडान $</string>
+    <string name="label_suv_rate">SUV $</string>
+    <string name="label_truck_rate">ट्रक $</string>
+    <string name="save_labor_matrix">प्रो लेबर रेट मैट्रिक्स सहेजें</string>
 </resources>

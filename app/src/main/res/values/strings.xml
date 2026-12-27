@@ -6,8 +6,100 @@
     <string name="shortcut_new_sedan_long">New Sedan Walkaround</string>
     <string name="shortcut_quick_depth_short">Paint Depth</string>
     <string name="shortcut_quick_depth_long">Quick Paint Depth Log</string>
-    <string name="quote_builder_title">Ceramic &amp; Correction Quote</string>
-    <string name="pro_upgrade_cta">Upgrade to GlossMark Pro</string>
+
     <string name="offline_ready_badge" formatted="false">100% Offline Garage Mode</string>
     <string name="thin_clearcoat_warning">Thin clearcoat (&lt;3.0 mil / &lt;75 µm) — avoid heavy compounding</string>
+    <string name="micrometer_unmeasured_hint">Tap track or + / - to log reading</string>
+    <string name="micrometer_unit_label">Unit: %1$s</string>
+    <string name="micrometer_zone_depth">%1$s Paint Depth</string>
+
+    <string name="kpi_lowest_paint">Lowest Paint</string>
+    <string name="kpi_defect_pins">Defect Pins</string>
+    <string name="kpi_est_labor">Est. Labor</string>
+    <string name="action_ai_scan">AI Scan</string>
+    <string name="action_torch_cam">Torch Cam</string>
+    <string name="zone_prefix_label">Zone: %1$s</string>
+    <string name="tap_to_drop_on">Tap-to-Drop ON</string>
+    <string name="tap_to_select">Tap-to-Select</string>
+    <string name="drop_pin_cta">Drop %1$s Pin on %2$s</string>
+    <string name="logged_pins_header">%1$s Logged Pins (%2$d)</string>
+    <string name="vehicle_client_details_title">Vehicle &amp; Client Details</string>
+    <string name="label_year_make_model">Year / Make / Model</string>
+    <string name="label_client_name">Client Name</string>
+    <string name="label_plate_vin">Plate / Last 6 VIN</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_delete">Delete</string>
+
+    <string name="rail_open_quote">Quote</string>
+    <string name="signature_pad_title">Customer Sign-Off Pad</string>
+    <string name="signature_clear">Clear</string>
+
+    <string name="quote_builder_title">Ceramic &amp; Correction Quote</string>
+    <string name="quote_tier_section_title">Protection &amp; Correction Tier</string>
+    <string name="sku_margin_target">SKU Margin Target</string>
+    <string name="shop_hourly_rate_label">Shop Hourly Rate</string>
+    <string name="correction_hours_label">Correction Hours</string>
+    <string name="quote_customer_total">Customer Total</string>
+    <string name="quote_gross_profit">Est. Gross Profit (excl. SKU cost)</string>
+    <string name="action_text_quote">Text Quote</string>
+    <string name="action_csv_report">CSV Report</string>
+    <string name="pro_pdf_card_title">Branded PDF Certificate &amp; Comparison</string>
+    <string name="pro_pdf_card_desc">Generates a shop-branded PDF condition report, 16-zone clearcoat log, and customer signature.</string>
+    <string name="pro_pdf_preview_sign">Preview &amp; Sign PDF Certificate</string>
+    <string name="pro_pdf_unlock_cta">Unlock Pro for Branded PDFs</string>
+    <string name="csv_export_dialog_title">CSV Inspection Export</string>
+    <string name="csv_export_dialog_desc">Sanitized RFC-4180 CSV ready for shop records:</string>
+    <string name="action_share_csv">Share CSV</string>
+    <string name="action_generate_share_pdf">Generate &amp; Share PDF Certificate</string>
+
+    <string name="ai_sheet_title">Gemini 2.5 Flash Defect Analyzer</string>
+    <string name="ai_sheet_subtitle">Select up to 4 walkaround photos or use the garage torch camera for structured defect tags &amp; hours.</string>
+    <string name="ai_photos_count">Photos (%1$d/4)</string>
+    <string name="ai_analyzing_progress">Analyzing Clearcoat…</string>
+    <string name="ai_analyze_cta">Analyze Panel &amp; Estimate Stage</string>
+    <string name="ai_apply_to_quote">Apply Stage &amp; Hours to Quote</string>
+    <string name="camera_capture_cta">Capture Panel Photo</string>
+    <string name="camera_rationale_title">Garage Inspection Camera</string>
+    <string name="camera_rationale_desc">Grant Camera permission for swirl-finder torch inspection, or return to pick walkaround photos.</string>
+    <string name="camera_grant_permission">Grant Camera Permission</string>
+
+    <string name="history_screen_title">Saved Walkarounds</string>
+    <string name="history_search_label">Search vehicles or clients</string>
+    <string name="history_export_json">Export JSON</string>
+    <string name="history_import_json">Import JSON</string>
+    <string name="history_empty_title">No matching walkarounds</string>
+    <string name="history_empty_desc">Tap + to start a new Sedan, SUV, or Truck walkaround.</string>
+    <string name="history_new_dialog_title">New Vehicle Walkaround</string>
+    <string name="history_vehicle_hint">Vehicle (e.g. 2023 BMW M3)</string>
+    <string name="history_client_optional">Client Name (optional)</string>
+    <string name="history_create_cta">Start Walkaround</string>
+    <string name="history_delete_title">Delete Walkaround?</string>
+    <string name="history_delete_desc">Remove %1$s and all its panel readings from local storage?</string>
+
+    <string name="settings_screen_title">Studio Settings &amp; Pro</string>
+    <string name="pro_active_heading">GlossMark Pro Active</string>
+    <string name="pro_upgrade_cta">Upgrade to GlossMark Pro</string>
+    <string name="pro_paywall_desc">Unlock Gemini 2.5 Flash defect analyzer, multi-device Firestore sync, branded PDFs, and labor matrices.</string>
+    <string name="pro_pending_msg">Pending Google Play confirmation…</string>
+    <string name="pro_restore_cta">Restore Purchases</string>
+    <string name="pro_debug_preview_title">Debug / Offline Pro Preview</string>
+    <string name="pro_debug_preview_desc">Test Pro PDF certificates &amp; labor matrix offline in debug builds</string>
+    <string name="cloud_sync_local_desc">Local-first mode active. Sign in with Google only if you want multi-tablet cloud sync.</string>
+    <string name="cloud_sync_now">Sync Now</string>
+    <string name="cloud_syncing">Syncing…</string>
+    <string name="cloud_sign_out">Sign Out</string>
+    <string name="cloud_sign_in_google">Sign In with Google for Cloud Sync</string>
+    <string name="appearance_section_title">Display &amp; Micrometer Units</string>
+    <string name="dynamic_color_label">Material You Dynamic Color</string>
+    <string name="shop_profile_section_title">Shop Identity &amp; Labor Matrix</string>
+    <string name="shop_name_label">Shop Name</string>
+    <string name="tech_name_label">Technician Name</string>
+    <string name="default_hourly_rate_label">Default Hourly Rate ($/hr)</string>
+    <string name="save_studio_profile">Save Studio Profile</string>
+    <string name="label_sedan_rate">Sedan $</string>
+    <string name="label_suv_rate">SUV $</string>
+    <string name="label_truck_rate">Truck $</string>
+    <string name="save_labor_matrix">Save Pro Labor Rate Matrix</string>
 </resources>

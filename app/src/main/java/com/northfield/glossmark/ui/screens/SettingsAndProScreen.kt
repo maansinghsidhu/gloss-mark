@@ -37,13 +37,15 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.northfield.glossmark.BuildConfig
+import com.northfield.glossmark.R
 import com.northfield.glossmark.data.billing.BillingProductOffer
 import com.northfield.glossmark.data.billing.EntitlementState
 import com.northfield.glossmark.data.cloud.CloudAccountState
@@ -70,7 +72,7 @@ fun SettingsAndProScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Studio Settings & Pro") },
+                title = { Text(stringResource(R.string.settings_screen_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.size(48.dp).testTag("settings_back_button")) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -137,20 +139,24 @@ private fun ProPaywallCard(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.WorkspacePremium, contentDescription = null, tint = badgeTint)
                 Text(
-                    text = if (entitlement.isProUnlocked) "GlossMark Pro Active" else "Upgrade to GlossMark Pro",
+                    text = if (entitlement.isProUnlocked) {
+                        stringResource(R.string.pro_active_heading)
+                    } else {
+                        stringResource(R.string.pro_upgrade_cta)
+                    },
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.testTag("pro_status_heading"),
                 )
             }
             Text(
-                text = "Unlock Gemini 2.5 Flash defect analyzer, multi-device Firestore sync, branded PDFs, and labor matrices.",
+                text = stringResource(R.string.pro_paywall_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             if (entitlement.isPendingPurchase) {
                 Text(
-                    text = "Pending Google Play confirmation...",
+                    text = stringResource(R.string.pro_pending_msg),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.secondary,
                 )
@@ -166,7 +172,7 @@ private fun ProPaywallCard(
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
                     .testTag("restore_purchases_button"),
-            ) { Text("Restore Purchases") }
+            ) { Text(stringResource(R.string.pro_restore_cta)) }
 
             if (BuildConfig.DEBUG) {
                 Surface(
@@ -186,9 +192,9 @@ private fun ProPaywallCard(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Debug / Offline Pro Preview", style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.pro_debug_preview_title), style = MaterialTheme.typography.titleSmall)
                             Text(
-                                "Test Pro PDF certificates & labor matrix offline in debug builds",
+                                stringResource(R.string.pro_debug_preview_desc),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -270,7 +276,7 @@ private fun CloudSyncCard(
                 text = if (cloud.isSignedIn) {
                     "Signed in as ${cloud.userEmail ?: cloud.userUid} • Tenant ${BuildConfig.FIREBASE_TENANT_ID}"
                 } else {
-                    "Local-first mode active. Sign in with Google only if you want multi-tablet cloud sync."
+                    stringResource(R.string.cloud_sync_local_desc)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -281,9 +287,17 @@ private fun CloudSyncCard(
                         onClick = onSyncNow,
                         enabled = !cloud.isSyncing,
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                    ) { Text(if (cloud.isSyncing) "Syncing..." else "Sync Now") }
+                    ) {
+                        Text(
+                            if (cloud.isSyncing) {
+                                stringResource(R.string.cloud_syncing)
+                            } else {
+                                stringResource(R.string.cloud_sync_now)
+                            },
+                        )
+                    }
                     OutlinedButton(onClick = onSignOut, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                        Text("Sign Out")
+                        Text(stringResource(R.string.cloud_sign_out))
                     }
                 } else {
                     OutlinedButton(
@@ -292,7 +306,7 @@ private fun CloudSyncCard(
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
                             .testTag("google_signin_sync_button"),
-                    ) { Text("Sign In with Google for Cloud Sync") }
+                    ) { Text(stringResource(R.string.cloud_sign_in_google)) }
                 }
             }
         }
@@ -311,7 +325,7 @@ private fun AppearanceSettingsCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)),
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Display & Micrometer Units", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.appearance_section_title), style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 ThemeMode.entries.forEach { mode ->
                     FilterChip(
@@ -333,7 +347,7 @@ private fun AppearanceSettingsCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Material You Dynamic Color", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.dynamic_color_label), style = MaterialTheme.typography.bodyMedium)
                 Switch(checked = prefs.dynamicColor, onCheckedChange = { onAction(GlossMarkAction.SetDynamicColor(it)) })
             }
         }
@@ -346,12 +360,20 @@ private fun ShopProfileCard(
     isProUnlocked: Boolean,
     onAction: (GlossMarkAction) -> Unit,
 ) {
-    var shopName by remember(prefs.shopName) { mutableStateOf(prefs.shopName) }
-    var techName by remember(prefs.techName) { mutableStateOf(prefs.techName) }
-    var hourlyRateText by remember(prefs.defaultHourlyRateUsd) { mutableStateOf(prefs.defaultHourlyRateUsd.toInt().toString()) }
-    var sedanRateText by remember(prefs.laborMatrix.sedanRateUsd) { mutableStateOf(prefs.laborMatrix.sedanRateUsd.toInt().toString()) }
-    var suvRateText by remember(prefs.laborMatrix.suvRateUsd) { mutableStateOf(prefs.laborMatrix.suvRateUsd.toInt().toString()) }
-    var truckRateText by remember(prefs.laborMatrix.truckRateUsd) { mutableStateOf(prefs.laborMatrix.truckRateUsd.toInt().toString()) }
+    var shopName by rememberSaveable(prefs.shopName) { mutableStateOf(prefs.shopName) }
+    var techName by rememberSaveable(prefs.techName) { mutableStateOf(prefs.techName) }
+    var hourlyRateText by rememberSaveable(prefs.defaultHourlyRateUsd) {
+        mutableStateOf(prefs.defaultHourlyRateUsd.toInt().toString())
+    }
+    var sedanRateText by rememberSaveable(prefs.laborMatrix.sedanRateUsd) {
+        mutableStateOf(prefs.laborMatrix.sedanRateUsd.toInt().toString())
+    }
+    var suvRateText by rememberSaveable(prefs.laborMatrix.suvRateUsd) {
+        mutableStateOf(prefs.laborMatrix.suvRateUsd.toInt().toString())
+    }
+    var truckRateText by rememberSaveable(prefs.laborMatrix.truckRateUsd) {
+        mutableStateOf(prefs.laborMatrix.truckRateUsd.toInt().toString())
+    }
 
     Surface(
         shape = RoundedCornerShape(16.dp),
@@ -359,53 +381,53 @@ private fun ShopProfileCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)),
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Shop Identity & Labor Matrix", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.shop_profile_section_title), style = MaterialTheme.typography.titleSmall)
             OutlinedTextField(
                 value = shopName,
                 onValueChange = { shopName = it },
-                label = { Text("Shop Name") },
+                label = { Text(stringResource(R.string.shop_name_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = techName,
                 onValueChange = { techName = it },
-                label = { Text("Technician Name") },
+                label = { Text(stringResource(R.string.tech_name_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = hourlyRateText,
                 onValueChange = { hourlyRateText = it.filter(Char::isDigit) },
-                label = { Text("Default Hourly Rate ($/hr)") },
+                label = { Text(stringResource(R.string.default_hourly_rate_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             Button(
                 onClick = { onAction(GlossMarkAction.SaveShopProfile(shopName, techName, hourlyRateText.toDoubleOrNull() ?: 125.0)) },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) { Text("Save Studio Profile") }
+            ) { Text(stringResource(R.string.save_studio_profile)) }
 
             if (isProUnlocked) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = sedanRateText,
                         onValueChange = { sedanRateText = it.filter(Char::isDigit) },
-                        label = { Text("Sedan $") },
+                        label = { Text(stringResource(R.string.label_sedan_rate)) },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                     )
                     OutlinedTextField(
                         value = suvRateText,
                         onValueChange = { suvRateText = it.filter(Char::isDigit) },
-                        label = { Text("SUV $") },
+                        label = { Text(stringResource(R.string.label_suv_rate)) },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                     )
                     OutlinedTextField(
                         value = truckRateText,
                         onValueChange = { truckRateText = it.filter(Char::isDigit) },
-                        label = { Text("Truck $") },
+                        label = { Text(stringResource(R.string.label_truck_rate)) },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                     )
@@ -423,7 +445,7 @@ private fun ShopProfileCard(
                         )
                     },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                ) { Text("Save Pro Labor Rate Matrix") }
+                ) { Text(stringResource(R.string.save_labor_matrix)) }
             }
         }
     }
