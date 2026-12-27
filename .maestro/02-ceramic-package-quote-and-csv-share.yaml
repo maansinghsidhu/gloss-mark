@@ -26,9 +26,11 @@ appId: com.northfield.glossmark
     id: "quote_total_text"
 - scrollUntilVisible:
     element:
-      id: "export_csv_button"
+      id: "open_pdf_preview_button"
     direction: DOWN
     timeout: 15000
+- assertVisible:
+    id: "export_csv_button"
 - tapOn:
     id: "export_csv_button"
 - assertVisible:
