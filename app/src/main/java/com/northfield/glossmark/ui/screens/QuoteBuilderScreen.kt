@@ -49,9 +49,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.northfield.glossmark.domain.CeramicSku
@@ -431,6 +434,7 @@ private fun ProPdfCertificateCard(
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun CsvPreviewDialog(
     csvText: String,
@@ -443,6 +447,7 @@ private fun CsvPreviewDialog(
         text = {
             Column(
                 modifier = Modifier
+                    .semantics { testTagsAsResourceId = true }
                     .heightIn(max = 320.dp)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -456,7 +461,12 @@ private fun CsvPreviewDialog(
             }
         },
         confirmButton = {
-            Button(onClick = onShareCsv, modifier = Modifier.testTag("share_csv_confirm_button")) {
+            Button(
+                onClick = onShareCsv,
+                modifier = Modifier
+                    .semantics { testTagsAsResourceId = true }
+                    .testTag("share_csv_confirm_button"),
+            ) {
                 Text("Share CSV")
             }
         },
@@ -464,6 +474,7 @@ private fun CsvPreviewDialog(
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun PdfPreviewBottomSheet(
     state: GlossMarkUiState,
@@ -486,6 +497,7 @@ private fun PdfPreviewBottomSheet(
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
             modifier = Modifier
                 .fillMaxWidth()
+                .semantics { testTagsAsResourceId = true }
                 .testTag("pdf_preview_sheet"),
         ) {
             Column(

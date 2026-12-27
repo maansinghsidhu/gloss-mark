@@ -59,9 +59,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
@@ -73,7 +76,7 @@ import com.northfield.glossmark.ui.GlossMarkUiState
 import com.northfield.glossmark.ui.theme.TabularMetricStyle
 import java.io.File
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
 fun AiInspectorSheet(
     state: GlossMarkUiState,
@@ -89,9 +92,15 @@ fun AiInspectorSheet(
         }
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.testTag("ai_inspector_sheet")) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        modifier = Modifier
+            .semantics { testTagsAsResourceId = true }
+            .testTag("ai_inspector_sheet"),
+    ) {
         Column(
             modifier = Modifier
+                .semantics { testTagsAsResourceId = true }
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp, vertical = 10.dp),
