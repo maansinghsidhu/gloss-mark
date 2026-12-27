@@ -153,6 +153,11 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+// Prevent concurrent Room schema file writes when assembleRelease + assembleDebug run together.
+tasks.matching { it.name == "kspReleaseKotlin" }.configureEach {
+    mustRunAfter("kspDebugKotlin")
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
