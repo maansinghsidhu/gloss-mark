@@ -348,10 +348,18 @@ private fun ShopProfileCard(
 ) {
     var shopName by rememberSaveable(prefs.shopName) { mutableStateOf(prefs.shopName) }
     var techName by rememberSaveable(prefs.techName) { mutableStateOf(prefs.techName) }
-    var hourlyRateText by rememberSaveable(prefs.defaultHourlyRateUsd) { mutableStateOf(prefs.defaultHourlyRateUsd.toInt().toString()) }
-    var sedanRateText by rememberSaveable(prefs.laborMatrix.sedanRateUsd) { mutableStateOf(prefs.laborMatrix.sedanRateUsd.toInt().toString()) }
-    var suvRateText by rememberSaveable(prefs.laborMatrix.suvRateUsd) { mutableStateOf(prefs.laborMatrix.suvRateUsd.toInt().toString()) }
-    var truckRateText by rememberSaveable(prefs.laborMatrix.truckRateUsd) { mutableStateOf(prefs.laborMatrix.truckRateUsd.toInt().toString()) }
+    var hourlyRateText by rememberSaveable(prefs.defaultHourlyRateUsd) {
+        mutableStateOf(prefs.defaultHourlyRateUsd.toInt().toString())
+    }
+    var sedanRateText by rememberSaveable(prefs.laborMatrix.sedanRateUsd) {
+        mutableStateOf(prefs.laborMatrix.sedanRateUsd.toInt().toString())
+    }
+    var suvRateText by rememberSaveable(prefs.laborMatrix.suvRateUsd) {
+        mutableStateOf(prefs.laborMatrix.suvRateUsd.toInt().toString())
+    }
+    var truckRateText by rememberSaveable(prefs.laborMatrix.truckRateUsd) {
+        mutableStateOf(prefs.laborMatrix.truckRateUsd.toInt().toString())
+    }
 
     Surface(
         shape = RoundedCornerShape(16.dp),
