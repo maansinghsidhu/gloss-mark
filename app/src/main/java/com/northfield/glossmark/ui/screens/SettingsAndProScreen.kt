@@ -1,6 +1,5 @@
 package com.northfield.glossmark.ui.screens
 
-import android.app.Activity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
