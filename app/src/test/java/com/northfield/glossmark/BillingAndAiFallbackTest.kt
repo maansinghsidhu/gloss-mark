@@ -45,6 +45,8 @@ class BillingAndAiFallbackTest {
             }
             cancelAndIgnoreRemainingEvents()
         }
+        prefs.setProPreviewEnabled(false)
+        billing.setDebugPreviewOverride(false)
     }
 
     @Test
