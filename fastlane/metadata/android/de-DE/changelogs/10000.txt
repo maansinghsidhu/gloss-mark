@@ -1,0 +1,1 @@
+Erstes Release von GlossMark v1.0.0 mit 16-Zonen-Inspektion und Schichtdicken-Mikrometer.

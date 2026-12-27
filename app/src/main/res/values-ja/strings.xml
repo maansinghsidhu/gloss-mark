@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GlossMark</string>
+    <string name="tile_inspect_label">GlossMark 検査</string>
+    <string name="shortcut_new_sedan_short">新規セダン</string>
+    <string name="shortcut_new_sedan_long">新規セданウォークアラウンド</string>
+    <string name="shortcut_quick_depth_short">膜厚記録</string>
+    <string name="shortcut_quick_depth_long">クイック塗膜厚ログ</string>
+    <string name="quote_builder_title">セラミック＆研磨 見積もり</string>
+    <string name="pro_upgrade_cta">GlossMark Proへアップグレード</string>
+    <string name="offline_ready_badge">100% オフライン店舗モード</string>
+    <string name="thin_clearcoat_warning">薄いクリア層 (&lt;3.0 mil / &lt;75 µm) — 重度の研磨を避けてください</string>
+</resources>

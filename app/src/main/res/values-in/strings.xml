@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GlossMark</string>
+    <string name="tile_inspect_label">Inspeksi GlossMark</string>
+    <string name="shortcut_new_sedan_short">Sedan Baru</string>
+    <string name="shortcut_new_sedan_long">Inspeksi Keliling Sedan Baru</string>
+    <string name="shortcut_quick_depth_short">Ketebalan Cat</string>
+    <string name="shortcut_quick_depth_long">Catat Ketebalan Cat Cepat</string>
+    <string name="quote_builder_title">Kutipan Keramik &amp; Koreksi</string>
+    <string name="pro_upgrade_cta">Tingkatkan ke GlossMark Pro</string>
+    <string name="offline_ready_badge">Mode Bengkel 100% Offline</string>
+    <string name="thin_clearcoat_warning">Clearcoat tipis (&lt;3.0 mil / &lt;75 µm) — hindari kompon berat</string>
+</resources>

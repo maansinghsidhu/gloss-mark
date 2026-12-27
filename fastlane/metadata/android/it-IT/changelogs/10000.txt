@@ -1,0 +1,1 @@
+Rilascio iniziale di GlossMark v1.0.0 con ispezione interativa a 16 zone e misurazione vernice offline.

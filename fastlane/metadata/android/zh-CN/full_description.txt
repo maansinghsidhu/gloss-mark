@@ -1,0 +1,10 @@
+GlossMark 是一款专为汽车美容、漆面修正和镀晶施工人员打造的专业级 Android 应用。100% 离线运行，无需强制登录，确保车间高效可靠。
+
+主要功能：
+- 16 区交互式车身图：支持轿车、SUV 和皮卡。
+- 触觉漆膜厚度计：以 mil 或 µm 记录，带薄清漆层警报（<3.0 mil）。
+- 三档镀晶报价计算器：根据车型与抛光工时快速报价。
+- CSV 导出与短信摘要分享。
+- 客户数字签名 PDF 质保证书生成。
+
+隐私政策：https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#gloss-mark

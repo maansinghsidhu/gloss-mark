@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GlossMark</string>
+    <string name="tile_inspect_label">Ispezione GlossMark</string>
+    <string name="shortcut_new_sedan_short">Nuova Berlina</string>
+    <string name="shortcut_new_sedan_long">Nuova Ispezione Berlina</string>
+    <string name="shortcut_quick_depth_short">Spessore Vernice</string>
+    <string name="shortcut_quick_depth_long">Registro Rapido Spessore</string>
+    <string name="quote_builder_title">Preventivo Ceramica &amp; Correzione</string>
+    <string name="pro_upgrade_cta">Passa a GlossMark Pro</string>
+    <string name="offline_ready_badge">Modalità Officina 100% Offline</string>
+    <string name="thin_clearcoat_warning">Trasparente sottile (&lt;3.0 mil / &lt;75 µm) — evitare lucidatura pesante</string>
+</resources>

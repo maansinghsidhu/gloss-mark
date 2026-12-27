@@ -1,0 +1,13 @@
+GlossMark es la aplicación profesional definitiva para detallado automotriz y corrección de pintura para instaladores y talleres. 
+
+Diseñada para funcionar 100% sin conexión con total privacidad, te permite inspeccionar vehículos mediante un diagrama interactivo de 16 zonas, registrar micras de pintura con alertas de capa fina y generar cotizaciones de cerámica en segundos.
+
+CARACTERÍSTICAS:
+- Diagrama interactivo de 16 zonas para Sedán, SUV y Camioneta.
+- Micrómetro de espesor de pintura en mils y µm con alertas <3.0 mil.
+- Cotizador de cerámica de 3 niveles (Bueno/Mejor/Óptimo).
+- Exportación CSV y resumen por SMS.
+- Certificados PDF con firma digital del cliente.
+- Sincronización en la nube opcional.
+
+Política de privacidad: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#gloss-mark

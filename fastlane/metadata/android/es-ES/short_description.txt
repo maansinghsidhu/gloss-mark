@@ -1,0 +1,1 @@
+Registra micras de pintura y cotiza paquetes de cerámica sin conexión en 60s.

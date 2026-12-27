@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GlossMark</string>
+    <string name="tile_inspect_label">Inspection GlossMark</string>
+    <string name="shortcut_new_sedan_short">Nouvelle berline</string>
+    <string name="shortcut_new_sedan_long">Nouvelle inspection de berline</string>
+    <string name="shortcut_quick_depth_short">Épaisseur peinture</string>
+    <string name="shortcut_quick_depth_long">Journal rapide d\'épaisseur</string>
+    <string name="quote_builder_title">Devis céramique &amp; correction</string>
+    <string name="pro_upgrade_cta">Passer à GlossMark Pro</string>
+    <string name="offline_ready_badge">Mode atelier 100% hors-ligne</string>
+    <string name="thin_clearcoat_warning">Vernis fin (&lt;3.0 mil / &lt;75 µm) — éviter le polissage lourd</string>
+</resources>

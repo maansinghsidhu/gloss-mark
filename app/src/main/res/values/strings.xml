@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GlossMark</string>
+    <string name="tile_inspect_label">GlossMark Inspect</string>
+    <string name="shortcut_new_sedan_short">New Sedan</string>
+    <string name="shortcut_new_sedan_long">New Sedan Walkaround</string>
+    <string name="shortcut_quick_depth_short">Paint Depth</string>
+    <string name="shortcut_quick_depth_long">Quick Paint Depth Log</string>
+    <string name="quote_builder_title">Ceramic &amp; Correction Quote</string>
+    <string name="pro_upgrade_cta">Upgrade to GlossMark Pro</string>
+    <string name="offline_ready_badge">100% Offline Garage Mode</string>
+    <string name="thin_clearcoat_warning">Thin clearcoat (&lt;3.0 mil / &lt;75 µm) — avoid heavy compounding</string>
+</resources>

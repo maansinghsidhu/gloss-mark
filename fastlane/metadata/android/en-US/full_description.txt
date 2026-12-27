@@ -1,0 +1,15 @@
+GlossMark is the ultimate professional auto detailing and paint correction companion app built for detailers, ceramic coating installers, and mobile paint inspectors.
+
+Designed for 100% offline shop reliability with zero mandatory sign-up, GlossMark empowers you to inspect vehicles, log precise paint thickness readings, and quote ceramic coating packages in under 60 seconds.
+
+KEY FEATURES:
+- 16-Zone Interactive Vehicle Diagram: Tap and inspect body panels across Sedan, SUV, and Truck layouts.
+- Tactile Paint Micrometer: Log readings in mils or micrometers (µm) with instant thin-clearcoat warnings (<3.0 mil / <75 µm).
+- 3-Tier Ceramic Quote Calculator: Instant Good/Better/Best estimates tailored to vehicle size and correction hours.
+- CSV & SMS Export: Instantly share summaries with customers right from the bay.
+- Pro Gemini 2.5 Flash Walkaround: AI defect analysis and inspection summaries.
+- Branded PDF Certificates: Generate professional warranty certificates with customer digital signatures.
+- Optional Cloud Sync: Tenant-scoped Google Auth and Firebase Firestore backup.
+- Native Superpowers: Quick Settings Garage Torch Tile & App Shortcuts for instant panel logging.
+
+Privacy Policy: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#gloss-mark

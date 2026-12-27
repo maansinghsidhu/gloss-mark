@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new_sedan_walkaround"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_sedan"
+        android:shortcutShortLabel="@string/shortcut_new_sedan_short"
+        android:shortcutLongLabel="@string/shortcut_new_sedan_long">
+        <intent
+            android:action="com.northfield.glossmark.ACTION_NEW_SEDAN"
+            android:targetPackage="com.northfield.glossmark"
+            android:targetClass="com.northfield.glossmark.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="quick_paint_depth"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_depth"
+        android:shortcutShortLabel="@string/shortcut_quick_depth_short"
+        android:shortcutLongLabel="@string/shortcut_quick_depth_long">
+        <intent
+            android:action="com.northfield.glossmark.ACTION_QUICK_DEPTH"
+            android:targetPackage="com.northfield.glossmark"
+            android:targetClass="com.northfield.glossmark.MainActivity" />
+    </shortcut>
+</shortcuts>

@@ -1,0 +1,1 @@
+Lanzamiento inicial de GlossMark v1.0.0 con diagrama interactivo, registro de micras de pintura y cotizador de cerámica offline.

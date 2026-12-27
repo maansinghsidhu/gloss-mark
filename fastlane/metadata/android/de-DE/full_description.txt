@@ -1,0 +1,10 @@
+GlossMark ist die professionelle App für Fahrzeugaufbereiter und Lackkorrekturspezialisten. 100% offline und ohne obligatorische Registrierung.
+
+FUNKTIONEN:
+- Interaktives 16-Zonen-Fahrzeugdiagramm für Limousine, SUV und Transporter.
+- Lackschichtdicken-Mikrometer in mil/µm mit Dünnschicht-Warnung.
+- 3-stufiger Keramik-Angebotrechner.
+- CSV-Export & SMS-Zusammenfassung.
+- PDF-Garantiezertifikate mit digitaler Kundensignatur.
+
+Datenschutz: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#gloss-mark

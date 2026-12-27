@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GlossMark</string>
+    <string name="tile_inspect_label">GlossMark निरीक्षण</string>
+    <string name="shortcut_new_sedan_short">नया सेडान</string>
+    <string name="shortcut_new_sedan_long">नया सेडान वॉकअराउंड निरीक्षण</string>
+    <string name="shortcut_quick_depth_short">पेंट गहराई</string>
+    <string name="shortcut_quick_depth_long">त्वरित पेंट गहराई लॉग</string>
+    <string name="quote_builder_title">सेरेमिक और करेक्शन कोटेशन</string>
+    <string name="pro_upgrade_cta">GlossMark Pro में अपग्रेड करें</string>
+    <string name="offline_ready_badge">100% ऑफ़लाइन गैराज मोड</string>
+    <string name="thin_clearcoat_warning">पतली क्लियरकोट (&lt;3.0 mil / &lt;75 µm) — भारी कटिंग से बचें</string>
+</resources>

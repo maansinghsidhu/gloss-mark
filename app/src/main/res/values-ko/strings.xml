@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GlossMark</string>
+    <string name="tile_inspect_label">GlossMark 검사</string>
+    <string name="shortcut_new_sedan_short">새 세단</string>
+    <string name="shortcut_new_sedan_long">새 세단 차량 검수</string>
+    <string name="shortcut_quick_depth_short">доп. толщина</string>
+    <string name="shortcut_quick_depth_long">빠른 도막 두께 기록</string>
+    <string name="quote_builder_title">세라믹 및 광택 견적</string>
+    <string name="pro_upgrade_cta">GlossMark Pro로 업그레이드</string>
+    <string name="offline_ready_badge">100% 오프라인 매장 모드</string>
+    <string name="thin_clearcoat_warning">얇은 클리어 코트 (&lt;3.0 mil / &lt;75 µm) — 중연마 자제</string>
+</resources>
