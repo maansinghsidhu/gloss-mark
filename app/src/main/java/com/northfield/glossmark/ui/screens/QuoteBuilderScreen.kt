@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -35,7 +37,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -43,7 +44,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +55,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.northfield.glossmark.domain.CeramicSku
 import com.northfield.glossmark.domain.PackageTier
 import com.northfield.glossmark.domain.PaintDepthMath
@@ -465,7 +467,6 @@ private fun CsvPreviewDialog(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PdfPreviewBottomSheet(
     state: GlossMarkUiState,
@@ -478,57 +479,87 @@ private fun PdfPreviewBottomSheet(
     val breakdown = state.quoteBreakdown
     val lowestDepth = PaintDepthMath.formatDepth(inspection.lowestReadingMils(), state.preferences.depthUnit)
     val totalStr = PricingEngine.formatUsd(breakdown.totalUsd)
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(
+    Dialog(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
-        Column(
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp, vertical = 12.dp)
-                .testTag("pdf_preview_sheet"),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .fillMaxSize()
+                .padding(horizontal = 12.dp, vertical = 16.dp),
+            contentAlignment = Alignment.BottomCenter,
         ) {
-            Text("${state.preferences.shopName} — Certificate Preview", style = MaterialTheme.typography.titleLarge)
             Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        "Vehicle: ${inspection.vehicleTitle} (${inspection.bodyStyle.displayName})",
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text("Package: ${config.tier.title} + ${config.ceramicSku.displayName}", style = MaterialTheme.typography.bodyMedium)
-                    Text("Lowest Clearcoat: $lowestDepth • Total: $totalStr", style = TabularMetricStyle)
-                    Text(
-                        "Before / After Plan: ${inspection.defects.size} pins for ${breakdown.estimatedCorrectionHours}h restoration.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-
-            SignaturePadCanvas(
-                strokes = state.signatureStrokes,
-                onAddStroke = { onAction(GlossMarkAction.AddSignatureStroke(it)) },
-                onClear = { onAction(GlossMarkAction.ClearSignature) },
-            )
-
-            Button(
-                onClick = onSharePdf,
+                shape = RoundedCornerShape(24.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .testTag("generate_pdf_button"),
+                    .navigationBarsPadding()
+                    .testTag("pdf_preview_sheet"),
             ) {
-                Text("Generate & Share PDF Certificate")
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 18.dp, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "${state.preferences.shopName} — Certificate",
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = onDismiss) {
+                            Text("Close")
+                        }
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                "Vehicle: ${inspection.vehicleTitle} (${inspection.bodyStyle.displayName})",
+                                style = MaterialTheme.typography.titleSmall,
+                            )
+                            Text(
+                                "Package: ${config.tier.title} + ${config.ceramicSku.displayName}",
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            Text("Lowest Clearcoat: $lowestDepth • Total: $totalStr", style = TabularMetricStyle)
+                            Text(
+                                "Before / After Plan: ${inspection.defects.size} pins for ${breakdown.estimatedCorrectionHours}h.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+
+                    SignaturePadCanvas(
+                        strokes = state.signatureStrokes,
+                        onAddStroke = { onAction(GlossMarkAction.AddSignatureStroke(it)) },
+                        onClear = { onAction(GlossMarkAction.ClearSignature) },
+                    )
+
+                    Button(
+                        onClick = onSharePdf,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("generate_pdf_button"),
+                    ) {
+                        Text("Generate & Share PDF Certificate")
+                    }
+                }
             }
-            Spacer(modifier = Modifier.height(20.dp))
         }
     }
 }
