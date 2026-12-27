@@ -114,6 +114,7 @@ class PlayBillingRepository(
     private val productDetailsMap = mutableMapOf<String, ProductDetails>()
     private var liveProOwned = false
     private var previewOverride = false
+
     @Volatile
     private var hasLocalPreviewMutation = false
 
