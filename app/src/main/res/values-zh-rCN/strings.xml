@@ -8,6 +8,6 @@
     <string name="shortcut_quick_depth_long">快速漆膜厚度记录</string>
     <string name="quote_builder_title">镀晶与漆面修正报价</string>
     <string name="pro_upgrade_cta">升级到 GlossMark Pro</string>
-    <string name="offline_ready_badge">100% 离线车间模式</string>
+    <string name="offline_ready_badge" formatted="false">100% 离线车间模式</string>
     <string name="thin_clearcoat_warning">清漆层较薄 (&lt;3.0 mil / &lt;75 µm) — 避免重度研磨</string>
 </resources>

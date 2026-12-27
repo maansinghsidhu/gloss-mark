@@ -8,6 +8,6 @@
     <string name="shortcut_quick_depth_long">سجل سمك الطلاء السريع</string>
     <string name="quote_builder_title">عرض السيراميك والتصحيح</string>
     <string name="pro_upgrade_cta">الترقية إلى GlossMark Pro</string>
-    <string name="offline_ready_badge">وضع الورشة بدون إنترنت 100%</string>
+    <string name="offline_ready_badge" formatted="false">وضع الورشة بدون إنترنت 100%</string>
     <string name="thin_clearcoat_warning">طبقة شفافة رقيقة (&lt;3.0 mil / &lt;75 µm) — تجنب التلميع الخشن</string>
 </resources>

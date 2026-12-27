@@ -8,6 +8,6 @@
     <string name="shortcut_quick_depth_long">クイック塗膜厚ログ</string>
     <string name="quote_builder_title">セラミック＆研磨 見積もり</string>
     <string name="pro_upgrade_cta">GlossMark Proへアップグレード</string>
-    <string name="offline_ready_badge">100% オフライン店舗モード</string>
+    <string name="offline_ready_badge" formatted="false">100% オフライン店舗モード</string>
     <string name="thin_clearcoat_warning">薄いクリア層 (&lt;3.0 mil / &lt;75 µm) — 重度の研磨を避けてください</string>
 </resources>

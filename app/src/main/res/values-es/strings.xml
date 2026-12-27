@@ -8,6 +8,6 @@
     <string name="shortcut_quick_depth_long">Registro rápido de espesor</string>
     <string name="quote_builder_title">Cotización de cerámica y corrección</string>
     <string name="pro_upgrade_cta">Actualizar a GlossMark Pro</string>
-    <string name="offline_ready_badge">Modo taller 100% sin conexión</string>
+    <string name="offline_ready_badge" formatted="false">Modo taller 100% sin conexión</string>
     <string name="thin_clearcoat_warning">Capa transparente fina (&lt;3.0 mil / &lt;75 µm) — evitar pulido pesado</string>
 </resources>

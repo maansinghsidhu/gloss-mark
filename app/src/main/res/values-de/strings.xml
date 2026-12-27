@@ -8,6 +8,6 @@
     <string name="shortcut_quick_depth_long">Schnelles Schichtdicken-Protokoll</string>
     <string name="quote_builder_title">Keramik &amp; Korrektur Angebot</string>
     <string name="pro_upgrade_cta">Auf GlossMark Pro upgraden</string>
-    <string name="offline_ready_badge">100% Offline Werkstatt-Modus</string>
+    <string name="offline_ready_badge" formatted="false">100% Offline Werkstatt-Modus</string>
     <string name="thin_clearcoat_warning">Dünner Klarlack (&lt;3.0 mil / &lt;75 µm) — starkes Schleifen vermeiden</string>
 </resources>

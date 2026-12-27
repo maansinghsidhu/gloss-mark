@@ -8,6 +8,6 @@
     <string name="shortcut_quick_depth_long">Hızlı Boya Kalınlığı Kaydı</string>
     <string name="quote_builder_title">Seramik ve Düzeltme Teklifi</string>
     <string name="pro_upgrade_cta">GlossMark Pro\'ya Yükselt</string>
-    <string name="offline_ready_badge">%100 Çevrimdışı Garaj Modu</string>
+    <string name="offline_ready_badge" formatted="false">%100 Çevrimdışı Garaj Modu</string>
     <string name="thin_clearcoat_warning">İnce vernik (&lt;3.0 mil / &lt;75 µm) — ağır pastadan kaçının</string>
 </resources>
