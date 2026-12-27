@@ -114,6 +114,8 @@ class PlayBillingRepository(
     private val productDetailsMap = mutableMapOf<String, ProductDetails>()
     private var liveProOwned = false
     private var previewOverride = false
+    @Volatile
+    private var hasLocalPreviewMutation = false
 
     private val purchasesUpdatedListener = PurchasesUpdatedListener { billingResult, purchases ->
         when (billingResult.responseCode) {
@@ -146,8 +148,10 @@ class PlayBillingRepository(
     init {
         scope.launch {
             preferencesRepository.preferencesFlow.collect { prefs ->
-                previewOverride = prefs.proPreviewEnabled
-                recomputeEntitlement()
+                if (!hasLocalPreviewMutation) {
+                    previewOverride = prefs.proPreviewEnabled
+                    recomputeEntitlement()
+                }
             }
         }
     }
@@ -231,6 +235,7 @@ class PlayBillingRepository(
     }
 
     override fun setDebugPreviewOverride(enabled: Boolean) {
+        hasLocalPreviewMutation = true
         previewOverride = enabled
         recomputeEntitlement()
         scope.launch {

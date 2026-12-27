@@ -171,6 +171,15 @@ class GlossMarkViewModel(
                 val activeId = overlay.activeId ?: base.prefs.lastActiveInspectionId
                 val active = list.firstOrNull { it.id == activeId } ?: list.first()
                 val effectivePrefs = overlay.proPreview?.let { base.prefs.copy(proPreviewEnabled = it) } ?: base.prefs
+                val effectiveEntitlement = when (overlay.proPreview) {
+                    true -> base.entitlement.copy(isProUnlocked = true, isPreviewOverride = true)
+                    false -> if (base.entitlement.activeProductId == null) {
+                        base.entitlement.copy(isProUnlocked = false, isPreviewOverride = false)
+                    } else {
+                        base.entitlement
+                    }
+                    null -> base.entitlement
+                }
                 GlossMarkUiState(
                     isLoading = false,
                     inspections = list,
@@ -179,7 +188,7 @@ class GlossMarkViewModel(
                     pinDropType = aux.pinDrop,
                     quoteBreakdown = PricingEngine.calculateQuote(active),
                     preferences = effectivePrefs,
-                    entitlement = base.entitlement,
+                    entitlement = effectiveEntitlement,
                     cloudAccount = base.cloud,
                     aiAnalyzing = aux.aiBusy,
                     capturedPhotoUris = aux.photos,
