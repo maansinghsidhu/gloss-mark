@@ -20,7 +20,6 @@ import com.northfield.glossmark.BuildConfig
 import com.northfield.glossmark.data.local.InspectionRepository
 import com.northfield.glossmark.data.local.PreferencesRepository
 import com.northfield.glossmark.domain.VehicleInspection
-import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +30,7 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.io.IOException
 
 data class CloudAccountState(
     val isFirebaseConfigured: Boolean = false,
