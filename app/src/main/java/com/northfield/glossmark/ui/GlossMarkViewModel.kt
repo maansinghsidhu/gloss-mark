@@ -262,6 +262,12 @@ class GlossMarkViewModel(
             is GlossMarkAction.SetProPreview -> {
                 localProPreviewFlow.value = action.enabled
                 billingRepository.setDebugPreviewOverride(action.enabled)
+                _uiState.update { state ->
+                    state.copy(
+                        preferences = state.preferences.copy(proPreviewEnabled = action.enabled),
+                        entitlement = state.entitlement.copy(isProUnlocked = action.enabled),
+                    )
+                }
             }
             is GlossMarkAction.SignInGoogle -> viewModelScope.launch { cloudSyncRepository.signInWithGoogle(action.activity) }
             GlossMarkAction.SignOutGoogle -> viewModelScope.launch { cloudSyncRepository.signOut() }
@@ -302,6 +308,7 @@ class GlossMarkViewModel(
 
     private fun handleSelectZone(action: GlossMarkAction.SelectZone) {
         selectedZoneFlow.value = action.zone
+        _uiState.update { it.copy(selectedZone = action.zone) }
         val dropType = pinDropTypeFlow.value ?: return
         addDefectPin(action.zone, dropType, action.normX, action.normY)
     }
@@ -463,6 +470,15 @@ class GlossMarkViewModel(
     private fun persistActive(updated: VehicleInspection) {
         localEditsFlow.update { it + (updated.id to updated) }
         localActiveIdFlow.value = updated.id
+        _uiState.update { state ->
+            val updatedList = state.inspections.map { if (it.id == updated.id) updated else it }
+                .let { list -> if (list.any { it.id == updated.id }) list else listOf(updated) + list }
+            state.copy(
+                inspections = updatedList,
+                activeInspection = updated,
+                quoteBreakdown = PricingEngine.calculateQuote(updated),
+            )
+        }
         viewModelScope.launch {
             inspectionRepository.saveInspection(updated)
             preferencesRepository.setLastActiveInspectionId(updated.id)

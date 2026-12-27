@@ -27,8 +27,8 @@ class GlossMarkUiTest {
         // Step down repeatedly from default 4.1 mil on roof -> below 3.0 mil triggers thin alert
         repeat(13) {
             composeRule.onNodeWithTag("micrometer_step_down").performScrollTo().performClick()
+            composeRule.waitForIdle()
         }
-        composeRule.waitForIdle()
         composeRule.onNodeWithTag("thin_clearcoat_alert").performScrollTo().assertIsDisplayed()
     }
 
@@ -50,6 +50,7 @@ class GlossMarkUiTest {
         // Open Quote -> Branded PDF Preview Sheet
         composeRule.onNodeWithTag("rail_open_quote").performClick()
         composeRule.onNodeWithTag("open_pdf_preview_button").performScrollTo().performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("pdf_preview_sheet").assertIsDisplayed()
     }
 }

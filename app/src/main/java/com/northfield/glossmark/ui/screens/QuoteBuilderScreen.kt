@@ -43,6 +43,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -477,13 +478,18 @@ private fun PdfPreviewBottomSheet(
     val breakdown = state.quoteBreakdown
     val lowestDepth = PaintDepthMath.formatDepth(inspection.lowestReadingMils(), state.preferences.depthUnit)
     val totalStr = PricingEngine.formatUsd(breakdown.totalUsd)
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.testTag("pdf_preview_sheet")) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp, vertical = 12.dp),
+                .padding(horizontal = 18.dp, vertical = 12.dp)
+                .testTag("pdf_preview_sheet"),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("${state.preferences.shopName} — Certificate Preview", style = MaterialTheme.typography.titleLarge)
