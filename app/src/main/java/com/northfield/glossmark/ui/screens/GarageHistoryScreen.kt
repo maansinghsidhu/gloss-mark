@@ -40,6 +40,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -67,7 +68,7 @@ fun GarageHistoryScreen(
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var showNewDialog by rememberSaveable { mutableStateOf(false) }
     var pendingDeleteId by rememberSaveable { mutableStateOf<String?>(null) }
-    val pendingDelete = pendingDeleteId?.let { id -> state.allInspections.firstOrNull { it.id == id } }
+    val pendingDelete = pendingDeleteId?.let { id -> state.inspections.firstOrNull { it.id == id } }
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json"),
