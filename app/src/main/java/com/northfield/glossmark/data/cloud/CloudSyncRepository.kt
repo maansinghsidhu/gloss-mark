@@ -14,13 +14,13 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingExcept
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseException
 import com.google.firebase.auth.FirebaseAuth
-import java.io.IOException
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FirebaseFirestore
 import com.northfield.glossmark.BuildConfig
 import com.northfield.glossmark.data.local.InspectionRepository
 import com.northfield.glossmark.data.local.PreferencesRepository
 import com.northfield.glossmark.domain.VehicleInspection
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
