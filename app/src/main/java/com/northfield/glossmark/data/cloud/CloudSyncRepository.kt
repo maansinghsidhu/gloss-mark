@@ -84,7 +84,7 @@ class FirebaseTenantCloudSyncRepository(
         runCatching {
             val app = FirebaseApp.getInstance()
             FirebaseAuth.getInstance(app).apply {
-                tenantId = BuildConfig.FIREBASE_TENANT_ID
+                setTenantId(BuildConfig.FIREBASE_TENANT_ID)
             }
         }.getOrNull()
 
