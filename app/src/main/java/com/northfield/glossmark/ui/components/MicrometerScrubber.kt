@@ -42,9 +42,11 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.northfield.glossmark.R
 import com.northfield.glossmark.domain.ClearcoatStatus
 import com.northfield.glossmark.domain.DepthUnit
 import com.northfield.glossmark.domain.PaintDepthMath
@@ -151,7 +153,7 @@ private fun MicrometerHeader(
     onToggleUnit: () -> Unit,
 ) {
     val readingText = if (depthMils == null) {
-        "Tap track or + / - to log reading"
+        stringResource(R.string.micrometer_unmeasured_hint)
     } else {
         val milsText = PaintDepthMath.formatDepth(depthMils, DepthUnit.MILS)
         val micronsText = PaintDepthMath.formatDepth(depthMils, DepthUnit.MICRONS)
@@ -170,7 +172,7 @@ private fun MicrometerHeader(
     ) {
         Column {
             Text(
-                text = "$zoneLabel Paint Depth",
+                text = stringResource(R.string.micrometer_zone_depth, zoneLabel),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -187,7 +189,7 @@ private fun MicrometerHeader(
             onClick = onToggleUnit,
             modifier = Modifier.testTag("micrometer_unit_toggle"),
         ) {
-            Text("Unit: ${unit.shortLabel}")
+            Text(stringResource(R.string.micrometer_unit_label, unit.shortLabel))
         }
     }
 }
@@ -212,7 +214,7 @@ private fun ThinClearcoatAlertBanner() {
                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
             )
             Text(
-                text = "Thin clearcoat (<3.0 mil / <75 µm) — avoid heavy compounding",
+                text = stringResource(R.string.thin_clearcoat_warning),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )

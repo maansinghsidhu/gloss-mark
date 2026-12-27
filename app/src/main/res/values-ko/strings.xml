@@ -2,12 +2,104 @@
 <resources>
     <string name="app_name">GlossMark</string>
     <string name="tile_inspect_label">GlossMark 검사</string>
-    <string name="shortcut_new_sedan_short">새 세단</string>
-    <string name="shortcut_new_sedan_long">새 세단 차량 검수</string>
-    <string name="shortcut_quick_depth_short">доп. толщина</string>
+    <string name="shortcut_new_sedan_short">신규 세단</string>
+    <string name="shortcut_new_sedan_long">신규 세단 둘러보기</string>
+    <string name="shortcut_quick_depth_short">도막 두께</string>
     <string name="shortcut_quick_depth_long">빠른 도막 두께 기록</string>
+
+    <string name="offline_ready_badge" formatted="false">100% 오프라인 차고 모드</string>
+    <string name="thin_clearcoat_warning">클리어 코트 얇음 (&lt;3.0 mil / &lt;75 µm) — 과도한 컴파운딩 자제</string>
+    <string name="micrometer_unmeasured_hint">트랙 또는 + / -를 눌러 측정값 기록</string>
+    <string name="micrometer_unit_label">단위: %1$s</string>
+    <string name="micrometer_zone_depth">%1$s 도막 두께</string>
+
+    <string name="kpi_lowest_paint">최저 도막</string>
+    <string name="kpi_defect_pins">결함 핀</string>
+    <string name="kpi_est_labor">예상 공수</string>
+    <string name="action_ai_scan">AI 스캔</string>
+    <string name="action_torch_cam">랜턴 카메라</string>
+    <string name="zone_prefix_label">구역: %1$s</string>
+    <string name="tap_to_drop_on">터치하여 배치 켜기</string>
+    <string name="tap_to_select">선택하려면 터치</string>
+    <string name="drop_pin_cta">%2$s에 %1$s 핀 배치</string>
+    <string name="logged_pins_header">기록된 %1$s 핀 (%2$d개)</string>
+    <string name="vehicle_client_details_title">차량 및 고객 세부 정보</string>
+    <string name="label_year_make_model">연식 / 제조사 / 모델</string>
+    <string name="label_client_name">고객 성명</string>
+    <string name="label_plate_vin">차량 번호 / 차대번호 끝 6자리</string>
+    <string name="action_save">저장</string>
+    <string name="action_cancel">취소</string>
+    <string name="action_close">닫기</string>
+    <string name="action_delete">삭제</string>
+
+    <string name="rail_open_quote">견적</string>
+    <string name="signature_pad_title">고객 서명 패드</string>
+    <string name="signature_clear">지우기</string>
+
     <string name="quote_builder_title">세라믹 및 광택 견적</string>
+    <string name="quote_tier_section_title">보호 및 광택 등급</string>
+    <string name="sku_margin_target">SKU 마진 목표</string>
+    <string name="shop_hourly_rate_label">숍 시간당 공임</string>
+    <string name="correction_hours_label">광택 작업 시간</string>
+    <string name="quote_customer_total">고객 청구 총액</string>
+    <string name="quote_gross_profit">예상 매출총이익 (SKU 비용 제외)</string>
+    <string name="action_text_quote">SMS 견적 발송</string>
+    <string name="action_csv_report">CSV 리포트</string>
+    <string name="pro_pdf_card_title">브랜드 PDF 인증서 및 비교</string>
+    <string name="pro_pdf_card_desc">숍 브랜딩된 상태 보고서, 16구역 클리어 코트 기록 및 고객 서명이 포함된 PDF를 생성합니다.</string>
+    <string name="pro_pdf_preview_sign">PDF 인증서 미리보기 및 서명</string>
+    <string name="pro_pdf_unlock_cta">브랜드 PDF를 위해 Pro 잠금 해제</string>
+    <string name="csv_export_dialog_title">CSV 검사 내보내기</string>
+    <string name="csv_export_dialog_desc">숍 기록용 정제된 RFC-4180 CSV:</string>
+    <string name="action_share_csv">CSV 공유</string>
+    <string name="action_generate_share_pdf">PDF 인증서 생성 및 공유</string>
+
+    <string name="ai_sheet_title">Gemini 2.5 Flash 결함 분석기</string>
+    <string name="ai_sheet_subtitle">차량 둘러보기 사진을 최대 4장 선택하거나 차고 랜턴 카메라를 사용하여 구조화된 결함 태그 및 작업 시간을 확인하세요.</string>
+    <string name="ai_photos_count">사진 (%1$d/4)</string>
+    <string name="ai_analyzing_progress">클리어 코트 분석 중…</string>
+    <string name="ai_analyze_cta">패널 분석 및 단계 추정</string>
+    <string name="ai_apply_to_quote">단계 및 시간을 견적에 적용</string>
+    <string name="camera_capture_cta">패널 사진 촬영</string>
+    <string name="camera_rationale_title">차고 검사 카메라</string>
+    <string name="camera_rationale_desc">스월마크 탐지 랜턴 검사를 위해 카메라 권한을 허용하거나 둘러보기 사진 선택으로 돌아가세요.</string>
+    <string name="camera_grant_permission">카메라 권한 허용</string>
+
+    <string name="history_screen_title">저장된 둘러보기</string>
+    <string name="history_search_label">차량 또는 고객 검색</string>
+    <string name="history_export_json">JSON 내보내기</string>
+    <string name="history_import_json">JSON 가져오기</string>
+    <string name="history_empty_title">일치하는 둘러보기 없음</string>
+    <string name="history_empty_desc">+를 눌러 새로운 세단, SUV 또는 트럭 둘러보기를 시작하세요.</string>
+    <string name="history_new_dialog_title">신규 차량 둘러보기</string>
+    <string name="history_vehicle_hint">차량 (예: 2023 BMW M3)</string>
+    <string name="history_client_optional">고객 성명 (선택사항)</string>
+    <string name="history_create_cta">둘러보기 시작</string>
+    <string name="history_delete_title">둘러기를 삭제하시겠습니까?</string>
+    <string name="history_delete_desc">%1$s 및 모든 패널 측정값을 로컬 저장소에서 삭제하시겠습니까?</string>
+
+    <string name="settings_screen_title">스튜디오 설정 및 Pro</string>
+    <string name="pro_active_heading">GlossMark Pro 활성화됨</string>
     <string name="pro_upgrade_cta">GlossMark Pro로 업그레이드</string>
-    <string name="offline_ready_badge" formatted="false">100% 오프라인 매장 모드</string>
-    <string name="thin_clearcoat_warning">얇은 클리어 코트 (&lt;3.0 mil / &lt;75 µm) — 중연마 자제</string>
+    <string name="pro_paywall_desc">Gemini 2.5 Flash 결함 분석기, 멀티 디바이스 Firestore 동기화, 브랜드 PDF, 공임표를 잠금 해제하세요.</string>
+    <string name="pro_pending_msg">Google Play 확인 대기 중…</string>
+    <string name="pro_restore_cta">구매 복원</string>
+    <string name="pro_debug_preview_title">디버그 / 오프라인 Pro 미리보기</string>
+    <string name="pro_debug_preview_desc">디버그 빌드에서 Pro PDF 인증서 및 공임표를 오프라인으로 테스트</string>
+    <string name="cloud_sync_local_desc">로컬 우선 모드 활성화됨. 멀티 태블릿 클라우드 동기화가 필요한 경우에만 Google로 로그인하세요.</string>
+    <string name="cloud_sync_now">지금 동기화</string>
+    <string name="cloud_syncing">동기화 중…</string>
+    <string name="cloud_sign_out">로그아웃</string>
+    <string name="cloud_sign_in_google">클라우드 동기를 위해 Google로 로그인</string>
+    <string name="appearance_section_title">디스플레이 및 두께 측정 단위</string>
+    <string name="dynamic_color_label">Material You 다이나믹 컬러</string>
+    <string name="shop_profile_section_title">숍 정보 및 공임표</string>
+    <string name="shop_name_label">숍 이름</string>
+    <string name="tech_name_label">작업자 성명</string>
+    <string name="default_hourly_rate_label">기본 시간당 공임 ($/시간)</string>
+    <string name="save_studio_profile">스튜디오 프로필 저장</string>
+    <string name="label_sedan_rate">세단 $</string>
+    <string name="label_suv_rate">SUV $</string>
+    <string name="label_truck_rate">트럭 $</string>
+    <string name="save_labor_matrix">Pro 공임표 저장</string>
 </resources>

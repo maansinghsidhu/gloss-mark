@@ -1,13 +1,105 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">GlossMark</string>
-    <string name="tile_inspect_label">Inspection GlossMark</string>
+    <string name="tile_inspect_label">GlossMark Inspect</string>
     <string name="shortcut_new_sedan_short">Nouvelle berline</string>
-    <string name="shortcut_new_sedan_long">Nouvelle inspection de berline</string>
+    <string name="shortcut_new_sedan_long">Inspection de berline</string>
     <string name="shortcut_quick_depth_short">Épaisseur peinture</string>
-    <string name="shortcut_quick_depth_long">Journal rapide d\'épaisseur</string>
-    <string name="quote_builder_title">Devis céramique &amp; correction</string>
-    <string name="pro_upgrade_cta">Passer à GlossMark Pro</string>
+    <string name="shortcut_quick_depth_long">Journal rapide d’épaisseur</string>
+
     <string name="offline_ready_badge" formatted="false">Mode atelier 100% hors-ligne</string>
     <string name="thin_clearcoat_warning">Vernis fin (&lt;3.0 mil / &lt;75 µm) — éviter le polissage lourd</string>
+    <string name="micrometer_unmeasured_hint">Appuyez sur la zone ou + / - pour enregistrer</string>
+    <string name="micrometer_unit_label">Unité : %1$s</string>
+    <string name="micrometer_zone_depth">Épaisseur peinture %1$s</string>
+
+    <string name="kpi_lowest_paint">Peinture la plus basse</string>
+    <string name="kpi_defect_pins">Épingles de défauts</string>
+    <string name="kpi_est_labor">Main-d’œuvre est.</string>
+    <string name="action_ai_scan">Scan IA</string>
+    <string name="action_torch_cam">Caméra torche</string>
+    <string name="zone_prefix_label">Zone : %1$s</string>
+    <string name="tap_to_drop_on">Appuyer pour placer ACTIF</string>
+    <string name="tap_to_select">Appuyer pour sélectionner</string>
+    <string name="drop_pin_cta">Placer l’épingle %1$s sur %2$s</string>
+    <string name="logged_pins_header">Épingles enregistrées %1$s (%2$d)</string>
+    <string name="vehicle_client_details_title">Détails du véhicule et du client</string>
+    <string name="label_year_make_model">Année / Marque / Modèle</string>
+    <string name="label_client_name">Nom du client</string>
+    <string name="label_plate_vin">Plaque / 6 derniers du VIN</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_close">Fermer</string>
+    <string name="action_delete">Supprimer</string>
+
+    <string name="rail_open_quote">Devis</string>
+    <string name="signature_pad_title">Panneau de signature client</string>
+    <string name="signature_clear">Effacer</string>
+
+    <string name="quote_builder_title">Devis céramique et correction</string>
+    <string name="quote_tier_section_title">Niveau de protection et de correction</string>
+    <string name="sku_margin_target">Marge cible SKU</string>
+    <string name="shop_hourly_rate_label">Taux horaire de l’atelier</string>
+    <string name="correction_hours_label">Heures de correction</string>
+    <string name="quote_customer_total">Total client</string>
+    <string name="quote_gross_profit">Marge brute est. (hors coût SKU)</string>
+    <string name="action_text_quote">Envoyer le devis par SMS</string>
+    <string name="action_csv_report">Rapport CSV</string>
+    <string name="pro_pdf_card_title">Certificat PDF personnalisé &amp; Comparaison</string>
+    <string name="pro_pdf_card_desc">Génère un rapport de condition aux couleurs de l’atelier, un journal de vernis à 16 zones et la signature client.</string>
+    <string name="pro_pdf_preview_sign">Aperçu et signature du certificat PDF</string>
+    <string name="pro_pdf_unlock_cta">Déverrouiller Pro pour les PDF personnalisés</string>
+    <string name="csv_export_dialog_title">Exportation d’inspection CSV</string>
+    <string name="csv_export_dialog_desc">CSV nettoyé RFC-4180 prêt pour les archives de l’atelier :</string>
+    <string name="action_share_csv">Partager le CSV</string>
+    <string name="action_generate_share_pdf">Générer et partager le certificat PDF</string>
+
+    <string name="ai_sheet_title">Analyseur de défauts Gemini 2.5 Flash</string>
+    <string name="ai_sheet_subtitle">Sélectionnez jusqu’à 4 photos d’inspection ou utilisez la caméra torche pour obtenir des étiquettes de défauts et des heures.</string>
+    <string name="ai_photos_count">Photos (%1$d/4)</string>
+    <string name="ai_analyzing_progress">Analyse du vernis…</string>
+    <string name="ai_analyze_cta">Analyser le panneau et estimer l’étape</string>
+    <string name="ai_apply_to_quote">Appliquer l’étape et les heures au devis</string>
+    <string name="camera_capture_cta">Capturer une photo du panneau</string>
+    <string name="camera_rationale_title">Caméra d’inspection d’atelier</string>
+    <string name="camera_rationale_desc">Autorisez l’accès à la caméra pour l’inspection par torche anti-hologramme, ou revenez en arrière pour choisir des photos.</string>
+    <string name="camera_grant_permission">Autoriser la caméra</string>
+
+    <string name="history_screen_title">Inspections enregistrées</string>
+    <string name="history_search_label">Rechercher des véhicules ou clients</string>
+    <string name="history_export_json">Exporter JSON</string>
+    <string name="history_import_json">Importer JSON</string>
+    <string name="history_empty_title">Aucune inspection correspondante</string>
+    <string name="history_empty_desc">Appuyez sur + pour démarrer une nouvelle inspection de berline, SUV ou pick-up.</string>
+    <string name="history_new_dialog_title">Nouvelle inspection de véhicule</string>
+    <string name="history_vehicle_hint">Véhicule (ex. 2023 BMW M3)</string>
+    <string name="history_client_optional">Nom du client (optionnel)</string>
+    <string name="history_create_cta">Démarrer l’inspection</string>
+    <string name="history_delete_title">Supprimer l’inspection ?</string>
+    <string name="history_delete_desc">Supprimer %1$s et toutes ses lectures de panneaux du stockage local ?</string>
+
+    <string name="settings_screen_title">Paramètres studio &amp; Pro</string>
+    <string name="pro_active_heading">GlossMark Pro actif</string>
+    <string name="pro_upgrade_cta">Passer à GlossMark Pro</string>
+    <string name="pro_paywall_desc">Déverrouillez l’analyseur de défauts Gemini 2.5 Flash, la synchronisation Firestore, les PDF personnalisés et les grilles tarifaires.</string>
+    <string name="pro_pending_msg">En attente de confirmation Google Play…</string>
+    <string name="pro_restore_cta">Restaurer les achats</string>
+    <string name="pro_debug_preview_title">Aperçu de débogage / Pro hors-ligne</string>
+    <string name="pro_debug_preview_desc">Testez les certificats PDF Pro et la grille tarifaire hors-ligne en version de débogage</string>
+    <string name="cloud_sync_local_desc">Mode local prioritaire actif. Connectez-vous avec Google uniquement pour la synchronisation multi-appareil.</string>
+    <string name="cloud_sync_now">Synchroniser maintenant</string>
+    <string name="cloud_syncing">Synchronisation…</string>
+    <string name="cloud_sign_out">Se déconnecter</string>
+    <string name="cloud_sign_in_google">Se connecter avec Google pour la synchronisation</string>
+    <string name="appearance_section_title">Unités d’affichage et micromètre</string>
+    <string name="dynamic_color_label">Couleur dynamique Material You</string>
+    <string name="shop_profile_section_title">Identité de l’atelier &amp; Grille tarifaire</string>
+    <string name="shop_name_label">Nom de l’atelier</string>
+    <string name="tech_name_label">Nom du technicien</string>
+    <string name="default_hourly_rate_label">Taux horaire par défaut ($/h)</string>
+    <string name="save_studio_profile">Enregistrer le profil studio</string>
+    <string name="label_sedan_rate">Berline $</string>
+    <string name="label_suv_rate">SUV $</string>
+    <string name="label_truck_rate">Pick-up $</string>
+    <string name="save_labor_matrix">Enregistrer la grille tarifaire Pro</string>
 </resources>

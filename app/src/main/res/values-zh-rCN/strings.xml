@@ -1,13 +1,105 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">GlossMark</string>
-    <string name="tile_inspect_label">GlossMark 检查</string>
+    <string name="tile_inspect_label">GlossMark 漆面检测</string>
     <string name="shortcut_new_sedan_short">新建轿车</string>
-    <string name="shortcut_new_sedan_long">新建轿车环A轮检查</string>
-    <string name="shortcut_quick_depth_short">漆膜厚度</string>
-    <string name="shortcut_quick_depth_long">快速漆膜厚度记录</string>
-    <string name="quote_builder_title">镀晶与漆面修正报价</string>
-    <string name="pro_upgrade_cta">升级到 GlossMark Pro</string>
+    <string name="shortcut_new_sedan_long">新建轿车漆面环车查验</string>
+    <string name="shortcut_quick_depth_short">漆面厚度</string>
+    <string name="shortcut_quick_depth_long">快速漆面厚度记录</string>
+
     <string name="offline_ready_badge" formatted="false">100% 离线车间模式</string>
-    <string name="thin_clearcoat_warning">清漆层较薄 (&lt;3.0 mil / &lt;75 µm) — 避免重度研磨</string>
+    <string name="thin_clearcoat_warning">清漆层偏薄 (&lt;3.0 mil / &lt;75 µm) — 请避免重度抛光研磨</string>
+    <string name="micrometer_unmeasured_hint">点击车身轨迹或 + / - 记录数值</string>
+    <string name="micrometer_unit_label">单位：%1$s</string>
+    <string name="micrometer_zone_depth">%1$s 漆面厚度</string>
+
+    <string name="kpi_lowest_paint">最低漆面</string>
+    <string name="kpi_defect_pins">瑕疵标记</string>
+    <string name="kpi_est_labor">预计工时</string>
+    <string name="action_ai_scan">AI 智能扫描</string>
+    <string name="action_torch_cam">强光手电相机</string>
+    <string name="zone_prefix_label">区域：%1$s</string>
+    <string name="tap_to_drop_on">点击放置：开启</string>
+    <string name="tap_to_select">点击选择</string>
+    <string name="drop_pin_cta">在%2$s放置%1$s标记</string>
+    <string name="logged_pins_header">已记录的%1$s标记 (%2$d)</string>
+    <string name="vehicle_client_details_title">车辆与客户详情</string>
+    <string name="label_year_make_model">年份 / 品牌 / 型号</string>
+    <string name="label_client_name">客户姓名</string>
+    <string name="label_plate_vin">车牌 / 车架号后6位</string>
+    <string name="action_save">保存</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_close">关闭</string>
+    <string name="action_delete">删除</string>
+
+    <string name="rail_open_quote">报价单</string>
+    <string name="signature_pad_title">客户签字确认板</string>
+    <string name="signature_clear">清除</string>
+
+    <string name="quote_builder_title">车衣陶瓷镀膜与漆面矫正报价</string>
+    <string name="quote_tier_section_title">防护与矫正档次</string>
+    <string name="sku_margin_target">SKU 利润率目标</string>
+    <string name="shop_hourly_rate_label">车间工时费率</string>
+    <string name="correction_hours_label">矫正研磨工时</string>
+    <string name="quote_customer_total">客户应付总额</string>
+    <string name="quote_gross_profit">预计毛利润 (不含SKU成本)</string>
+    <string name="action_text_quote">发送短信报价</string>
+    <string name="action_csv_report">CSV 报表</string>
+    <string name="pro_pdf_card_title">品牌定制 PDF 证书与对比</string>
+    <string name="pro_pdf_card_desc">生成带有车间品牌的状况报告、16分区清漆层记录及客户签字的专业 PDF。</string>
+    <string name="pro_pdf_preview_sign">预览并签署 PDF 证书</string>
+    <string name="pro_pdf_unlock_cta">解锁 Pro 版以启用品牌 PDF</string>
+    <string name="csv_export_dialog_title">CSV 检测数据导出</string>
+    <string name="csv_export_dialog_desc">符合车间存档规范的净化 RFC-4180 CSV：</string>
+    <string name="action_share_csv">分享 CSV</string>
+    <string name="action_generate_share_pdf">生成并分享 PDF 证书</string>
+
+    <string name="ai_sheet_title">Gemini 2.5 Flash 瑕疵分析仪</string>
+    <string name="ai_sheet_subtitle">选择最多 4 张环车照片或使用车间手电相机，以获取结构化瑕疵标签与工时建议。</string>
+    <string name="ai_photos_count">照片 (%1$d/4)</string>
+    <string name="ai_analyzing_progress">正在分析清漆层…</string>
+    <string name="ai_analyze_cta">分析车身面板并评估施工阶段</string>
+    <string name="ai_apply_to_quote">将施工阶段与工时应用至报价单</string>
+    <string name="camera_capture_cta">拍摄面板照片</string>
+    <string name="camera_rationale_title">车间检查相机</string>
+    <string name="camera_rationale_desc">授予相机权限以进行太阳纹/划痕强光手电检查，或返回选择环车照片。</string>
+    <string name="camera_grant_permission">授予相机权限</string>
+
+    <string name="history_screen_title">已保存的环车查验</string>
+    <string name="history_search_label">搜索车辆或客户</string>
+    <string name="history_export_json">导出 JSON</string>
+    <string name="history_import_json">导入 JSON</string>
+    <string name="history_empty_title">暂无匹配的查验记录</string>
+    <string name="history_empty_desc">点击 + 开始新的轿车、SUV 或卡车环车查验。</string>
+    <string name="history_new_dialog_title">新建车辆环车查验</string>
+    <string name="history_vehicle_hint">车辆 (例：2023 BMW M3)</string>
+    <string name="history_client_optional">客户姓名 (选填)</string>
+    <string name="history_create_cta">开始查验</string>
+    <string name="history_delete_title">删除查验记录？</string>
+    <string name="history_delete_desc">是否从本地存储中移除 %1$s 及其所有面板测量数据？</string>
+
+    <string name="settings_screen_title">工作室设置与 Pro 版</string>
+    <string name="pro_active_heading">GlossMark Pro 已激活</string>
+    <string name="pro_upgrade_cta">升级至 GlossMark Pro</string>
+    <string name="pro_paywall_desc">解锁 Gemini 2.5 Flash 瑕疵分析仪、多设备 Firestore 云同步、品牌 PDF 证书及工时费率矩阵。</string>
+    <string name="pro_pending_msg">正在等待 Google Play 确认…</string>
+    <string name="pro_restore_cta">恢复购买</string>
+    <string name="pro_debug_preview_title">调试 / 离线 Pro 预览</string>
+    <string name="pro_debug_preview_desc">在debug构建中离线测试 Pro PDF 证书与工时矩阵</string>
+    <string name="cloud_sync_local_desc">本地优先模式已激活。仅在需要多平板云同步时登录 Google 账号。</string>
+    <string name="cloud_sync_now">立即同步</string>
+    <string name="cloud_syncing">正在同步…</string>
+    <string name="cloud_sign_out">退出登录</string>
+    <string name="cloud_sign_in_google">登录 Google 账号以进行云同步</string>
+    <string name="appearance_section_title">显示与漆膜仪单位</string>
+    <string name="dynamic_color_label">Material You 动态色彩</string>
+    <string name="shop_profile_section_title">车间信息与工时矩阵</string>
+    <string name="shop_name_label">车间名称</string>
+    <string name="tech_name_label">技师姓名</string>
+    <string name="default_hourly_rate_label">默认工时费率 ($/小时)</string>
+    <string name="save_studio_profile">保存工作室资料</string>
+    <string name="label_sedan_rate">轿车 $</string>
+    <string name="label_suv_rate">SUV $</string>
+    <string name="label_truck_rate">卡车 $</string>
+    <string name="save_labor_matrix">保存 Pro 工时费率矩阵</string>
 </resources>

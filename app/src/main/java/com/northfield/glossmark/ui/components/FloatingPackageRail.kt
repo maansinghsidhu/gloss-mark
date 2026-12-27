@@ -25,7 +25,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.northfield.glossmark.R
 import com.northfield.glossmark.domain.PackageTier
 import com.northfield.glossmark.domain.PricingEngine
 import com.northfield.glossmark.domain.QuoteBreakdown
@@ -112,7 +114,7 @@ fun FloatingPackageRail(
                         .heightIn(min = 48.dp)
                         .testTag("rail_open_quote"),
                 ) {
-                    Text("Quote")
+                    Text(stringResource(R.string.rail_open_quote))
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                         contentDescription = null,

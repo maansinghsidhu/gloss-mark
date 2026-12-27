@@ -6,8 +6,100 @@
     <string name="shortcut_new_sedan_long">Yeni Sedan İncelemesi</string>
     <string name="shortcut_quick_depth_short">Boya Kalınlığı</string>
     <string name="shortcut_quick_depth_long">Hızlı Boya Kalınlığı Kaydı</string>
-    <string name="quote_builder_title">Seramik ve Düzeltme Teklifi</string>
-    <string name="pro_upgrade_cta">GlossMark Pro\'ya Yükselt</string>
+
     <string name="offline_ready_badge" formatted="false">%100 Çevrimdışı Garaj Modu</string>
     <string name="thin_clearcoat_warning">İnce vernik (&lt;3.0 mil / &lt;75 µm) — ağır pastadan kaçının</string>
+    <string name="micrometer_unmeasured_hint">Ölçüm kaydetmek için hatta veya + / - tuşuna dokunun</string>
+    <string name="micrometer_unit_label">Birim: %1$s</string>
+    <string name="micrometer_zone_depth">%1$s Boya Kalınlığı</string>
+
+    <string name="kpi_lowest_paint">En Düşük Boya</string>
+    <string name="kpi_defect_pins">Kusur İğneleri</string>
+    <string name="kpi_est_labor">Tahmini İşçilik</string>
+    <string name="action_ai_scan">Yİ Taraması</string>
+    <string name="action_torch_cam">El Feneri Kamera</string>
+    <string name="zone_prefix_label">Bölge: %1$s</string>
+    <string name="tap_to_drop_on">Dokun-Bırak AÇIK</string>
+    <string name="tap_to_select">Seçmek için Dokun</string>
+    <string name="drop_pin_cta">%2$s üzerine %1$s İğnesi Bırak</string>
+    <string name="logged_pins_header">Kaydedilen İğneler %1$s (%2$d)</string>
+    <string name="vehicle_client_details_title">Araç ve Müşteri Detayları</string>
+    <string name="label_year_make_model">Yıl / Marka / Model</string>
+    <string name="label_client_name">Müşteri Adı</string>
+    <string name="label_plate_vin">Plaka / Son 6 Şasi</string>
+    <string name="action_save">Kaydet</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_close">Kapat</string>
+    <string name="action_delete">Sil</string>
+
+    <string name="rail_open_quote">Teklif</string>
+    <string name="signature_pad_title">Müşteri İmza Paneli</string>
+    <string name="signature_clear">Temizle</string>
+
+    <string name="quote_builder_title">Seramik ve Düzeltme Teklifi</string>
+    <string name="quote_tier_section_title">Koruma ve Düzeltme Seviyesi</string>
+    <string name="sku_margin_target">SKU Kar Marjı Hedefi</string>
+    <string name="shop_hourly_rate_label">Atölye Saatlik Ücreti</string>
+    <string name="correction_hours_label">Düzeltme Saatleri</string>
+    <string name="quote_customer_total">Müşteri Toplamı</string>
+    <string name="quote_gross_profit">Tahmini Brüt Kar (SKU maliyeti hariç)</string>
+    <string name="action_text_quote">Metin Teklifi</string>
+    <string name="action_csv_report">CSV Raporu</string>
+    <string name="pro_pdf_card_title">Markalı PDF Sertifikası ve Karşılaştırma</string>
+    <string name="pro_pdf_card_desc">Atölye markalı PDF durum raporu, 16 bölgeli vernik kaydı ve müşteri imzası oluşturur.</string>
+    <string name="pro_pdf_preview_sign">PDF Sertifikasını Önizle ve İmzala</string>
+    <string name="pro_pdf_unlock_cta">Markalı PDF\'ler için Pro\'yu Kilitsiz Yap</string>
+    <string name="csv_export_dialog_title">CSV İnceleme Dışa Aktarımı</string>
+    <string name="csv_export_dialog_desc">Atölye kayıtları için hazır temizlenmiş RFC-4180 CSV:</string>
+    <string name="action_share_csv">CSV Paylaş</string>
+    <string name="action_generate_share_pdf">PDF Sertifikası Oluştur ve Paylaş</string>
+
+    <string name="ai_sheet_title">Gemini 2.5 Flash Kusur Analizörü</string>
+    <string name="ai_sheet_subtitle">En fazla 4 araç etrafı fotoğrafı seçin veya yapılandırılmış kusur etiketleri ve saatler için garaj el feneri kamerasını kullanın.</string>
+    <string name="ai_photos_count">Fotoğraflar (%1$d/4)</string>
+    <string name="ai_analyzing_progress">Vernik analiz ediliyor…</string>
+    <string name="ai_analyze_cta">Paneli Analiz Et ve Aşamayı Tahmin Et</string>
+    <string name="ai_apply_to_quote">Aşama ve Saatleri Teklife Uygula</string>
+    <string name="camera_capture_cta">Panel Fotoğrafı Çek</string>
+    <string name="camera_rationale_title">Garaj İnceleme Kamerası</string>
+    <string name="camera_rationale_desc">Girdap bulucu el feneri incelemesi için Kamera izni verin veya araç etrafı fotoğrafları seçmeye geri dönün.</string>
+    <string name="camera_grant_permission">Kamera İzni Ver</string>
+
+    <string name="history_screen_title">Kaydedilen İncelemeler</string>
+    <string name="history_search_label">Araç veya müşteri ara</string>
+    <string name="history_export_json">JSON Dışa Aktar</string>
+    <string name="history_import_json">JSON İçe Aktar</string>
+    <string name="history_empty_title">Eşleşen inceleme yok</string>
+    <string name="history_empty_desc">Yeni bir Sedan, SUV veya Kamyon incelemesi başlatmak için + simgesine dokunun.</string>
+    <string name="history_new_dialog_title">Yeni Araç İncelemesi</string>
+    <string name="history_vehicle_hint">Araç (örn. 2023 BMW M3)</string>
+    <string name="history_client_optional">Müşteri Adı (isteğe bağlı)</string>
+    <string name="history_create_cta">İncelemeyi Başlat</string>
+    <string name="history_delete_title">İnceleme Silinsin mi?</string>
+    <string name="history_delete_desc">%1$s ve tüm panel okumaları yerel depolamadan kaldırılsın mı?</string>
+
+    <string name="settings_screen_title">Stüdyo Ayarları ve Pro</string>
+    <string name="pro_active_heading">GlossMark Pro Aktif</string>
+    <string name="pro_upgrade_cta">GlossMark Pro\'ya Yükselt</string>
+    <string name="pro_paywall_desc">Gemini 2.5 Flash kusur analizörünü, çok cihazlı Firestore senkronizasyonunu, markalı PDF\'leri ve işçilik matrislerini açın.</string>
+    <string name="pro_pending_msg">Google Play onayı bekleniyor…</string>
+    <string name="pro_restore_cta">Satın Alımları Geri Yükle</string>
+    <string name="pro_debug_preview_title">Hata Ayıklama / Çevrimdışı Pro Önizlemesi</string>
+    <string name="pro_debug_preview_desc">Hata ayıklama derlemelerinde Pro PDF sertifikalarını ve işçilik oran matrisini çevrimdışı test edin</string>
+    <string name="cloud_sync_local_desc">Yerel öncelikli mod aktif. Yalnızca çoklu tablet bulut senkronizasyonu istiyorsanız Google ile oturum açın.</string>
+    <string name="cloud_sync_now">Şimdi Senkronize Et</string>
+    <string name="cloud_syncing">Senkronize ediliyor…</string>
+    <string name="cloud_sign_out">Oturumu Kapat</string>
+    <string name="cloud_sign_in_google">Bulut Senkronizasyonu için Google ile Oturum Aç</string>
+    <string name="appearance_section_title">Görünüm ve Mikrometer Birimleri</string>
+    <string name="dynamic_color_label">Material You Dinamik Renk</string>
+    <string name="shop_profile_section_title">Atölye Kimliği ve İşçilik Matrisi</string>
+    <string name="shop_name_label">Atölye Adı</string>
+    <string name="tech_name_label">Teknisyen Adı</string>
+    <string name="default_hourly_rate_label">Varsayılan Saatlik Ücret ($/saat)</string>
+    <string name="save_studio_profile">Stüdyo Profilini Kaydet</string>
+    <string name="label_sedan_rate">Sedan $</string>
+    <string name="label_suv_rate">SUV $</string>
+    <string name="label_truck_rate">Kamyon $</string>
+    <string name="save_labor_matrix">Pro İşçilik Ücreti Matrisini Kaydet</string>
 </resources>

@@ -63,6 +63,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
@@ -70,6 +71,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.google.common.util.concurrent.ListenableFuture
+import com.northfield.glossmark.R
 import com.northfield.glossmark.domain.AiWalkaroundAnalysis
 import com.northfield.glossmark.ui.GlossMarkAction
 import com.northfield.glossmark.ui.GlossMarkUiState
@@ -106,9 +108,9 @@ fun AiInspectorSheet(
                 .padding(horizontal = 18.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(text = "Gemini 2.5 Flash Defect Analyzer", style = MaterialTheme.typography.titleLarge)
+            Text(text = stringResource(R.string.ai_sheet_title), style = MaterialTheme.typography.titleLarge)
             Text(
-                text = "Select up to 4 walkaround photos or use the garage torch camera for structured defect tags & hours.",
+                text = stringResource(R.string.ai_sheet_subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -122,7 +124,10 @@ fun AiInspectorSheet(
                         .testTag("ai_pick_photos_button"),
                 ) {
                     Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text(" Photos (${state.capturedPhotoUris.size}/4)", modifier = Modifier.padding(start = 6.dp))
+                    Text(
+                        " " + stringResource(R.string.ai_photos_count, state.capturedPhotoUris.size),
+                        modifier = Modifier.padding(start = 6.dp),
+                    )
                 }
                 OutlinedButton(
                     onClick = onOpenCamera,
@@ -132,7 +137,7 @@ fun AiInspectorSheet(
                         .testTag("ai_launch_camera_button"),
                 ) {
                     Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text(" Torch Cam", modifier = Modifier.padding(start = 6.dp))
+                    Text(" " + stringResource(R.string.action_torch_cam), modifier = Modifier.padding(start = 6.dp))
                 }
             }
 
@@ -150,10 +155,10 @@ fun AiInspectorSheet(
                         strokeWidth = 2.dp,
                         color = MaterialTheme.colorScheme.onPrimary,
                     )
-                    Text(" Analyzing Clearcoat...", modifier = Modifier.padding(start = 8.dp))
+                    Text(" " + stringResource(R.string.ai_analyzing_progress), modifier = Modifier.padding(start = 8.dp))
                 } else {
                     Icon(Icons.Default.AutoAwesome, contentDescription = null)
-                    Text(" Analyze Panel & Estimate Stage", modifier = Modifier.padding(start = 8.dp))
+                    Text(" " + stringResource(R.string.ai_analyze_cta), modifier = Modifier.padding(start = 8.dp))
                 }
             }
 
@@ -221,7 +226,7 @@ private fun AiAnalysisResultCard(
                     .heightIn(min = 48.dp)
                     .testTag("apply_ai_to_quote_button"),
             ) {
-                Text("Apply Stage & Hours to Quote")
+                Text(stringResource(R.string.ai_apply_to_quote))
             }
         }
     }
@@ -323,7 +328,7 @@ fun CameraInspectionScreen(
                     .testTag("camera_capture_button"),
             ) {
                 Icon(Icons.Default.CameraAlt, contentDescription = null)
-                Text(" Capture Panel Photo", modifier = Modifier.padding(start = 8.dp))
+                Text(" " + stringResource(R.string.camera_capture_cta), modifier = Modifier.padding(start = 8.dp))
             }
         }
     }
@@ -339,16 +344,16 @@ private fun CameraPermissionRationale(onRequestPermission: () -> Unit) {
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(text = "Garage Inspection Camera", style = MaterialTheme.typography.headlineSmall)
+            Text(text = stringResource(R.string.camera_rationale_title), style = MaterialTheme.typography.headlineSmall)
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Grant Camera permission for swirl-finder torch inspection, or return to pick walkaround photos.",
+                text = stringResource(R.string.camera_rationale_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(16.dp))
             Button(onClick = onRequestPermission, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text("Grant Camera Permission")
+                Text(stringResource(R.string.camera_grant_permission))
             }
         }
     }

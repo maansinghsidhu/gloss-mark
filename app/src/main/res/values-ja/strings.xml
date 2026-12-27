@@ -2,12 +2,104 @@
 <resources>
     <string name="app_name">GlossMark</string>
     <string name="tile_inspect_label">GlossMark 検査</string>
-    <string name="shortcut_new_sedan_short">新規セダン</string>
-    <string name="shortcut_new_sedan_long">新規セданウォークアラウンド</string>
-    <string name="shortcut_quick_depth_short">膜厚記録</string>
-    <string name="shortcut_quick_depth_long">クイック塗膜厚ログ</string>
-    <string name="quote_builder_title">セラミック＆研磨 見積もり</string>
-    <string name="pro_upgrade_cta">GlossMark Proへアップグレード</string>
-    <string name="offline_ready_badge" formatted="false">100% オフライン店舗モード</string>
-    <string name="thin_clearcoat_warning">薄いクリア層 (&lt;3.0 mil / &lt;75 µm) — 重度の研磨を避けてください</string>
+    <string name="shortcut_new_sedan_short">新しいセダン</string>
+    <string name="shortcut_new_sedan_long">セダンのウォークアラウンド</string>
+    <string name="shortcut_quick_depth_short">塗装膜厚</string>
+    <string name="shortcut_quick_depth_long">クイック塗装膜厚記録</string>
+
+    <string name="offline_ready_badge" formatted="false">100% オフライン ガレージモード</string>
+    <string name="thin_clearcoat_warning">薄いクリア層 (&lt;3.0 mil / &lt;75 µm) — 重度の研磨は避けてください</string>
+    <string name="micrometer_unmeasured_hint">測定値を記録するにはトラックまたは + / - をタップ</string>
+    <string name="micrometer_unit_label">単位: %1$s</string>
+    <string name="micrometer_zone_depth">%1$s 塗装膜厚</string>
+
+    <string name="kpi_lowest_paint">最小塗装膜厚</string>
+    <string name="kpi_defect_pins">不具合ピン</string>
+    <string name="kpi_est_labor">推定工数</string>
+    <string name="action_ai_scan">AIスキャン</string>
+    <string name="action_torch_cam">ライトカメラ</string>
+    <string name="zone_prefix_label">ゾーン: %1$s</string>
+    <string name="tap_to_drop_on">タップ配置: ON</string>
+    <string name="tap_to_select">タップして選択</string>
+    <string name="drop_pin_cta">%2$s に %1$s ピンを配置</string>
+    <string name="logged_pins_header">記録された %1$s ピン (%2$d)</string>
+    <string name="vehicle_client_details_title">車両 &amp; 顧客の詳細</string>
+    <string name="label_year_make_model">年式 / メーカー / モデル</string>
+    <string name="label_client_name">顧客名</string>
+    <string name="label_plate_vin">ナンバープレート / VIN下6桁</string>
+    <string name="action_save">保存</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_close">閉じる</string>
+    <string name="action_delete">削除</string>
+
+    <string name="rail_open_quote">見積もり</string>
+    <string name="signature_pad_title">お客様署名パッド</string>
+    <string name="signature_clear">クリア</string>
+
+    <string name="quote_builder_title">セラミック &amp; 研磨見積もり</string>
+    <string name="quote_tier_section_title">保護 &amp; 研磨グレード</string>
+    <string name="sku_margin_target">SKU利益率目標</string>
+    <string name="shop_hourly_rate_label">ショップ時間単価</string>
+    <string name="correction_hours_label">研磨作業時間</string>
+    <string name="quote_customer_total">お客様ご請求合計</string>
+    <string name="quote_gross_profit">推定粗利益 (SKU費用除く)</string>
+    <string name="action_text_quote">見積もりをSMS送信</string>
+    <string name="action_csv_report">CSVレポート</string>
+    <string name="pro_pdf_card_title">ブランド付きPDF証明書 &amp; 比較</string>
+    <string name="pro_pdf_card_desc">ショップブランド入りの状態レポート、16ゾーンクリア層ログ、お客様の署名を含むPDFを生成します。</string>
+    <string name="pro_pdf_preview_sign">PDF証明書のプレビュー &amp; 署名</string>
+    <string name="pro_pdf_unlock_cta">ブランドPDF用にPro版をアンロック</string>
+    <string name="csv_export_dialog_title">CSV検査エクスポート</string>
+    <string name="csv_export_dialog_desc">ショップ記録用のサニタイズ済み RFC-4180 CSV:</string>
+    <string name="action_share_csv">CSVを共有</string>
+    <string name="action_generate_share_pdf">PDF証明書を生成 &amp; 共有</string>
+
+    <string name="ai_sheet_title">Gemini 2.5 Flash 不具合アナライザー</string>
+    <string name="ai_sheet_subtitle">ウォークアラウンド写真を最大4枚選択するか、ガレージのライトカメラを使用して構造化された不具合タグと作業時間を取得します。</string>
+    <string name="ai_photos_count">写真 (%1$d/4)</string>
+    <string name="ai_analyzing_progress">クリア層を分析中…</string>
+    <string name="ai_analyze_cta">パネルを分析して段階を推定</string>
+    <string name="ai_apply_to_quote">段階と時間を親切に見積もりに適用</string>
+    <string name="camera_capture_cta">パネル写真を撮影</string>
+    <string name="camera_rationale_title">ガレージ検査カメラ</string>
+    <string name="camera_rationale_desc">スワールマーク発見用ライト検査のためにカメラの権限を付与するか、ウォークアラウンド写真の選択に戻ります。</string>
+    <string name="camera_grant_permission">カメラ権限を付与</string>
+
+    <string name="history_screen_title">保存されたウォークアラウンド</string>
+    <string name="history_search_label">車両または顧客を検索</string>
+    <string name="history_export_json">JSONエクスポート</string>
+    <string name="history_import_json">JSONインポート</string>
+    <string name="history_empty_title">一致するウォークアラウンドはありません</string>
+    <string name="history_empty_desc">+ をタップして、新しいセダン、SUV、またはトラックのウォークアラウンドを開始します。</string>
+    <string name="history_new_dialog_title">新しい車両ウォークアラウンド</string>
+    <string name="history_vehicle_hint">車両 (例: 2023 BMW M3)</string>
+    <string name="history_client_optional">顧客名 (任意)</string>
+    <string name="history_create_cta">ウォークアラウンドを開始</string>
+    <string name="history_delete_title">ウォークアラウンドを削除しますか？</string>
+    <string name="history_delete_desc">%1$s とすべてのパネル測定値をローカルストレージから削除しますか？</string>
+
+    <string name="settings_screen_title">スタジオ設定 &amp; Pro</string>
+    <string name="pro_active_heading">GlossMark Pro アクティブ</string>
+    <string name="pro_upgrade_cta">GlossMark Proにアップグレード</string>
+    <string name="pro_paywall_desc">Gemini 2.5 Flash不具合アナライザー、マルチデバイスFirestore同期、ブランド付きPDF、および工数マトリクスをアンロックします。</string>
+    <string name="pro_pending_msg">Google Playの確認を待っています…</string>
+    <string name="pro_restore_cta">購入を復元</string>
+    <string name="pro_debug_preview_title">デバッグ / オフライン Pro プレビュー</string>
+    <string name="pro_debug_preview_desc">デバッグビルドでPro PDF証明書と工数マトリクスをオフラインテスト</string>
+    <string name="cloud_sync_local_desc">ローカルファーストモード有効。マルチタブレットクラウド同期が必要な場合のみGoogleでサインインしてください。</string>
+    <string name="cloud_sync_now">今すぐ同期</string>
+    <string name="cloud_syncing">同期中…</string>
+    <string name="cloud_sign_out">サインアウト</string>
+    <string name="cloud_sign_in_google">クラウド同期のためにGoogleでサインイン</string>
+    <string name="appearance_section_title">表示 &amp; 膜厚計単位</string>
+    <string name="dynamic_color_label">Material You ダイナミックカラー</string>
+    <string name="shop_profile_section_title">ショップ情報 &amp; 工数マトリクス</string>
+    <string name="shop_name_label">ショップ名</string>
+    <string name="tech_name_label">担当者名</string>
+    <string name="default_hourly_rate_label">デフォルト時間単価 ($/時間)</string>
+    <string name="save_studio_profile">スタジオプロファイルを保存</string>
+    <string name="label_sedan_rate">セダン $</string>
+    <string name="label_suv_rate">SUV $</string>
+    <string name="label_truck_rate">トラック $</string>
+    <string name="save_labor_matrix">Pro工数レートマトリクスを保存</string>
 </resources>

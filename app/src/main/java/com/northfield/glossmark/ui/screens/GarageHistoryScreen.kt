@@ -47,7 +47,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.northfield.glossmark.R
 import com.northfield.glossmark.domain.PricingEngine
 import com.northfield.glossmark.domain.VehicleBodyStyle
 import com.northfield.glossmark.domain.VehicleInspection
@@ -112,7 +114,7 @@ fun GarageHistoryScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Saved Walkarounds") },
+                title = { Text(stringResource(R.string.history_screen_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.size(48.dp).testTag("history_back_button")) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -136,7 +138,7 @@ fun GarageHistoryScreen(
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                label = { Text("Search vehicles or clients") },
+                label = { Text(stringResource(R.string.history_search_label)) },
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -182,15 +184,15 @@ fun GarageHistoryScreen(
     pendingDelete?.let { target ->
         AlertDialog(
             onDismissRequest = { pendingDeleteId = null },
-            title = { Text("Delete Walkaround?") },
-            text = { Text("Remove ${target.vehicleTitle} and all its panel readings from local storage?") },
+            title = { Text(stringResource(R.string.history_delete_title)) },
+            text = { Text(stringResource(R.string.history_delete_desc, target.vehicleTitle)) },
             confirmButton = {
                 Button(onClick = {
                     onAction(GlossMarkAction.DeleteWalkaround(target.id))
                     pendingDeleteId = null
-                }) { Text("Delete") }
+                }) { Text(stringResource(R.string.action_delete)) }
             },
-            dismissButton = { TextButton(onClick = { pendingDeleteId = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { pendingDeleteId = null }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }
@@ -206,7 +208,7 @@ private fun BackupActionsRow(onExport: () -> Unit, onImport: () -> Unit) {
                 .testTag("backup_export_button"),
         ) {
             Icon(Icons.Default.Upload, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(" Export JSON", modifier = Modifier.padding(start = 6.dp))
+            Text(stringResource(R.string.history_export_json), modifier = Modifier.padding(start = 6.dp))
         }
         OutlinedButton(
             onClick = onImport,
@@ -216,7 +218,7 @@ private fun BackupActionsRow(onExport: () -> Unit, onImport: () -> Unit) {
                 .testTag("backup_import_button"),
         ) {
             Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(" Import JSON", modifier = Modifier.padding(start = 6.dp))
+            Text(stringResource(R.string.history_import_json), modifier = Modifier.padding(start = 6.dp))
         }
     }
 }
@@ -229,9 +231,9 @@ private fun EmptyHistoryCard() {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("No matching walkarounds", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.history_empty_title), style = MaterialTheme.typography.titleMedium)
             Text(
-                "Tap + to start a new Sedan, SUV, or Truck walkaround.",
+                stringResource(R.string.history_empty_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -298,13 +300,13 @@ private fun NewWalkaroundDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New Vehicle Walkaround") },
+        title = { Text(stringResource(R.string.history_new_dialog_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Vehicle (e.g. 2023 BMW M3)") },
+                    label = { Text(stringResource(R.string.history_vehicle_hint)) },
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -313,7 +315,7 @@ private fun NewWalkaroundDialog(
                 OutlinedTextField(
                     value = client,
                     onValueChange = { client = it },
-                    label = { Text("Client Name (optional)") },
+                    label = { Text(stringResource(R.string.history_client_optional)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -331,9 +333,9 @@ private fun NewWalkaroundDialog(
         },
         confirmButton = {
             Button(onClick = { onCreate(title, style, client) }, modifier = Modifier.testTag("confirm_new_walkaround_button")) {
-                Text("Start Walkaround")
+                Text(stringResource(R.string.history_create_cta))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
