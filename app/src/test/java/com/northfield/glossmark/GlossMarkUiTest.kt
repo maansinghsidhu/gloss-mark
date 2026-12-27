@@ -3,6 +3,7 @@ package com.northfield.glossmark
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -51,7 +52,9 @@ class GlossMarkUiTest {
         // Enable Debug Pro Preview in Settings
         composeRule.onNodeWithTag("nav_settings_button").performClick()
         composeRule.onNodeWithTag("pro_preview_switch").performScrollTo().performClick()
-        composeRule.waitForIdle()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithText("GlossMark Pro Active").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithText("GlossMark Pro Active").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("settings_back_button").performClick()
 

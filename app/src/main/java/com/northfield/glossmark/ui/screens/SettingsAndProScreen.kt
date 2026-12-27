@@ -170,24 +170,35 @@ private fun ProPaywallCard(
             ) { Text("Restore Purchases") }
 
             if (BuildConfig.DEBUG) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                Surface(
+                    onClick = { onTogglePreview(!proPreviewEnabled) },
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .testTag("pro_preview_switch"),
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Debug / Offline Pro Preview", style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            "Test Pro PDF certificates & labor matrix offline in debug builds",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Debug / Offline Pro Preview", style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                "Test Pro PDF certificates & labor matrix offline in debug builds",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Switch(
+                            checked = proPreviewEnabled,
+                            onCheckedChange = null,
                         )
                     }
-                    Switch(
-                        checked = proPreviewEnabled,
-                        onCheckedChange = onTogglePreview,
-                        modifier = Modifier.testTag("pro_preview_switch"),
-                    )
                 }
             }
         }
