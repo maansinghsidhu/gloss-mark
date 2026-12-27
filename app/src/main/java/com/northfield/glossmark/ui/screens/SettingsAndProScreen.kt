@@ -1,6 +1,7 @@
 package com.northfield.glossmark.ui.screens
 
 import android.app.Activity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,7 +42,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.northfield.glossmark.BuildConfig
@@ -64,7 +64,7 @@ fun SettingsAndProScreen(
     onAction: (GlossMarkAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val activity = LocalContext.current as? Activity
+    val activity = LocalActivity.current
 
     Scaffold(
         modifier = modifier.fillMaxSize(),

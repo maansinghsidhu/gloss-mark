@@ -29,7 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -64,7 +64,7 @@ fun MicrometerScrubber(
     val haptics = LocalHapticFeedback.current
     val effectiveMils = depthMils ?: 4.2
     val status = PaintDepthMath.clearcoatStatus(depthMils)
-    var lastHapticStep by remember(zoneLabel) { mutableStateOf((effectiveMils * 10).roundToInt()) }
+    var lastHapticStep by remember(zoneLabel) { mutableIntStateOf((effectiveMils * 10).roundToInt()) }
 
     fun emitDepth(rawFraction: Float) {
         val span = PaintDepthMath.MAX_MILS - PaintDepthMath.MIN_MILS

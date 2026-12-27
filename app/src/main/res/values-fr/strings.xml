@@ -8,6 +8,6 @@
     <string name="shortcut_quick_depth_long">Journal rapide d\'épaisseur</string>
     <string name="quote_builder_title">Devis céramique &amp; correction</string>
     <string name="pro_upgrade_cta">Passer à GlossMark Pro</string>
-    <string name="offline_ready_badge">Mode atelier 100% hors-ligne</string>
+    <string name="offline_ready_badge" formatted="false">Mode atelier 100% hors-ligne</string>
     <string name="thin_clearcoat_warning">Vernis fin (&lt;3.0 mil / &lt;75 µm) — éviter le polissage lourd</string>
 </resources>

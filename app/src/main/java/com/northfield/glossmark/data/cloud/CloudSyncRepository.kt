@@ -6,10 +6,15 @@ import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import com.google.firebase.FirebaseApp
+import com.google.firebase.FirebaseException
 import com.google.firebase.auth.FirebaseAuth
+import java.io.IOException
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FirebaseFirestore
 import com.northfield.glossmark.BuildConfig
@@ -109,7 +114,7 @@ class FirebaseTenantCloudSyncRepository(
         }
 
         _accountState.update { it.copy(isSyncing = true, statusMessage = null) }
-        runCatching {
+        try {
             val webClientId = appContext.getString(webClientIdRes)
             val googleIdOption = GetGoogleIdOption.Builder()
                 .setFilterByAuthorizedAccounts(false)
@@ -121,31 +126,42 @@ class FirebaseTenantCloudSyncRepository(
             val credentialManager = CredentialManager.create(activity)
             val response = credentialManager.getCredential(activity, request)
             val credential = response.credential
-            require(credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
-                "Unexpected credential type"
+            if (credential is CustomCredential &&
+                credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+            ) {
+                val googleIdToken = GoogleIdTokenCredential.createFrom(credential.data).idToken
+                val firebaseCredential = GoogleAuthProvider.getCredential(googleIdToken, null)
+                val authResult = auth.signInWithCredential(firebaseCredential).await()
+                val user = authResult.user
+                _accountState.update {
+                    it.copy(
+                        isSyncing = false,
+                        isSignedIn = user != null,
+                        userUid = user?.uid,
+                        userEmail = user?.email,
+                        statusMessage = "Signed in to tenant ${BuildConfig.FIREBASE_TENANT_ID}.",
+                    )
+                }
+            } else {
+                _accountState.update {
+                    it.copy(isSyncing = false, statusMessage = "Unsupported Google credential type.")
+                }
             }
-            val googleIdToken = GoogleIdTokenCredential.createFrom(credential.data).idToken
-            val firebaseCredential = GoogleAuthProvider.getCredential(googleIdToken, null)
-            auth.signInWithCredential(firebaseCredential).await()
-        }.onSuccess { authResult ->
-            val user = authResult.user
-            _accountState.update {
-                it.copy(
-                    isSyncing = false,
-                    isSignedIn = user != null,
-                    userUid = user?.uid,
-                    userEmail = user?.email,
-                    statusMessage = "Signed in to tenant ${BuildConfig.FIREBASE_TENANT_ID}.",
-                )
-            }
-        }.onFailure { err ->
-            _accountState.update {
-                it.copy(
-                    isSyncing = false,
-                    statusMessage = "Google Sign-In cancelled or unavailable: ${err.message ?: "offline"}.",
-                )
-            }
+        } catch (e: NoCredentialException) {
+            setSignInError("No Google account available: ${e.message ?: "sign in on device"}.")
+        } catch (e: GoogleIdTokenParsingException) {
+            setSignInError("Invalid Google ID token: ${e.message ?: "retry"}.")
+        } catch (e: GetCredentialException) {
+            setSignInError("Google Sign-In cancelled: ${e.message ?: "offline"}.")
+        } catch (e: FirebaseException) {
+            setSignInError("Firebase sign-in failed: ${e.message ?: "offline"}.")
+        } catch (e: IOException) {
+            setSignInError("Network unavailable: ${e.message ?: "offline"}.")
         }
+    }
+
+    private fun setSignInError(message: String) {
+        _accountState.update { it.copy(isSyncing = false, statusMessage = message) }
     }
 
     override suspend fun signOut() {
