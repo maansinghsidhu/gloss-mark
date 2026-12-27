@@ -52,10 +52,12 @@ class GlossMarkUiTest {
         composeRule.onNodeWithTag("nav_settings_button").performClick()
         composeRule.onNodeWithTag("pro_preview_switch").performScrollTo().performClick()
         composeRule.waitForIdle()
+        composeRule.onNodeWithText("GlossMark Pro Active").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("settings_back_button").performClick()
 
         // Open Quote -> Branded PDF Preview Sheet
         composeRule.onNodeWithTag("rail_open_quote").performClick()
+        composeRule.onNodeWithText("Preview & Sign PDF Certificate").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("open_pdf_preview_button").performScrollTo().performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithTag("pdf_preview_sheet").fetchSemanticsNodes().isNotEmpty()
