@@ -1,0 +1,10 @@
+GlossMark è l'app professionale definitiva per il detailing auto e la correzione della vernice. Funziona al 100% offline senza registrazione obbligatoria.
+
+CARATTERISTICHE:
+- Schema interattivo a 16 zone per berlina, SUV e furgone.
+- Micrometro per vernice in mil o µm con avvisi di trasparente sottile.
+- Calcolatore di preventivi ceramici a 3 livelli.
+- Esportazione CSV e riepilogo SMS.
+- Certificati PDF con firma digitale del cliente.
+
+Informativa sulla privacy: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#gloss-mark

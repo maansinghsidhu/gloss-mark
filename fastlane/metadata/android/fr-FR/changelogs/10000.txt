@@ -1,0 +1,1 @@
+Sortie initiale de GlossMark v1.0.0 avec inspection interactive et jauge de peinture hors-ligne.

@@ -1,0 +1,1 @@
+Lançamento inicial do GlossMark v1.0.0 com inspeção interativa de 16 zonas e micrômetro offline.

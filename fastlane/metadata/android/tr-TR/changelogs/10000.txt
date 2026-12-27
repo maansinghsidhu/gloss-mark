@@ -1,0 +1,1 @@
+GlossMark v1.0.0 ilk sürümü. 16 bölgeli araç incelemesi ve çevrimdışı boya kalınlığı ölçer ile.

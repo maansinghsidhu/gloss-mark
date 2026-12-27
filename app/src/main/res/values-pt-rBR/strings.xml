@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GlossMark</string>
+    <string name="tile_inspect_label">Inspeção GlossMark</string>
+    <string name="shortcut_new_sedan_short">Novo Sedan</string>
+    <string name="shortcut_new_sedan_long">Nova Inspeção de Sedan</string>
+    <string name="shortcut_quick_depth_short">Espessura de Tinta</string>
+    <string name="shortcut_quick_depth_long">Registro Rápido de Espessura</string>
+    <string name="quote_builder_title">Cotação de Cerâmica e Correção</string>
+    <string name="pro_upgrade_cta">Atualizar para GlossMark Pro</string>
+    <string name="offline_ready_badge" formatted="false">Modo Oficina 100% Offline</string>
+    <string name="thin_clearcoat_warning">Verniz fino (&lt;3.0 mil / &lt;75 µm) — evite corte pesado</string>
+</resources>

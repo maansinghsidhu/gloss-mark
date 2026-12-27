@@ -1,0 +1,10 @@
+GlossMark adalah aplikasi profesional untuk detailer mobil dan spesialis koreksi cat. Berjalan 100% secara offline tanpa login wajib.
+
+FITUR UTAMA:
+- Diagram kendaraan interaktif 16 zona (Sedan, SUV, Truk).
+- Mikrometer ketebalan cat dengan peringatan clearcoat tipis (<3.0 mil).
+- Kalkulator kutipan keramik 3 tingkat.
+- Ekspor CSV dan SMS.
+- Sertifikat garansi PDF dengan tanda tangan digital pelanggan.
+
+Kebijakan Privasi: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#gloss-mark

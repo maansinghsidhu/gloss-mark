@@ -1,0 +1,10 @@
+GlossMark é o aplicativo profissional definitivo para estética automotiva e correção de pintura. Projetado para funcionar 100% offline, permite inspecionar veículos, registrar a espessura da tinta e cotar pacotes de cerâmica rapidamente.
+
+DESTAQUES:
+- Diagrama interativo de 16 zonas para Sedan, SUV e Picape.
+- Leitor de espessura de tinta em mils e µm com alerta de verniz fino.
+- Calculadora de orçamento de cerâmica de 3 níveis.
+- Exportação CSV e SMS.
+- Certificados em PDF com assinatura digital.
+
+Política de privacidade: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#gloss-mark

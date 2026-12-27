@@ -1,0 +1,1 @@
+Initial release of GlossMark v1.0.0. Features 16-zone interactive vehicle inspection, offline paint thickness micrometer with thin clearcoat alerts, 3-tier ceramic quote builder, CSV/SMS export, and Pro Gemini AI walkaround summaries.

@@ -1,0 +1,10 @@
+GlossMark, profesyonel oto kuaförleri ve boya düzeltme uzmanları için geliştirilmiş son teknoloji bir Android uygulamasıdır. İnternet gerektirmeden %100 çevrimdışı çalışır.
+
+ÖZELLİKLER:
+- Sedan, SUV ve Kamyonet için 16 bölgeli interaktif araç şeması.
+- İnce vernik uyarılı (<3.0 mil / <75 µm) boya kalınlığı ölçer.
+- 3 kademeli seramik kaplama fiyat hesaplayıcı.
+- CSV ve SMS dışa aktarımı.
+- Müşteri imzalı PDF garanti sertifikaları.
+
+Gizlilik Politikası: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#gloss-mark

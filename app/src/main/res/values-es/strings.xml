@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GlossMark</string>
+    <string name="tile_inspect_label">Inspección GlossMark</string>
+    <string name="shortcut_new_sedan_short">Nuevo sedán</string>
+    <string name="shortcut_new_sedan_long">Nueva inspección de sedán</string>
+    <string name="shortcut_quick_depth_short">Espesor de pintura</string>
+    <string name="shortcut_quick_depth_long">Registro rápido de espesor</string>
+    <string name="quote_builder_title">Cotización de cerámica y corrección</string>
+    <string name="pro_upgrade_cta">Actualizar a GlossMark Pro</string>
+    <string name="offline_ready_badge" formatted="false">Modo taller 100% sin conexión</string>
+    <string name="thin_clearcoat_warning">Capa transparente fina (&lt;3.0 mil / &lt;75 µm) — evitar pulido pesado</string>
+</resources>

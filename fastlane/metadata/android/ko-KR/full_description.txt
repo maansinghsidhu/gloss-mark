@@ -1,0 +1,10 @@
+GlossMark는 자동차 디테일링 전문가와 광택 시공업체를 위한 전문 애플리케이션입니다. 100% 오프라인으로 작동하며 가입 절차 없이 즉시 사용할 수 있습니다.
+
+주요 기능:
+- 세단, SUV, 트럭을 지원하는 16구역 인터랙티브 차량 도면.
+- 얇은 클리어코트 경고(<3.0 mil)가 포함된 mil/µm 도막 두께 측정기.
+- 3단계 세라믹 코팅 견적 계산기.
+- CSV 데이터 내보내기 및 SMS 요약 공유.
+- 고객 서명이 포함된 PDF 보증서 생성.
+
+개인정보 처리방침: https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#gloss-mark
