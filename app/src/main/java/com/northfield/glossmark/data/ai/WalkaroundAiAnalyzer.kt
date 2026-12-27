@@ -47,62 +47,61 @@ class FirebaseWalkaroundAiAnalyzer(
         photoUris: List<Uri>,
         inspection: VehicleInspection,
         selectedZone: VehicleZone,
-    ): AiWalkaroundAnalysis =
-        withContext(Dispatchers.IO) {
-            val nowMs = System.currentTimeMillis()
-            val boundedUris = photoUris.take(MAX_PHOTOS)
-            val bitmaps = boundedUris.mapNotNull { decodeDownsampledBitmap(it) }
+    ): AiWalkaroundAnalysis = withContext(Dispatchers.IO) {
+        val nowMs = System.currentTimeMillis()
+        val boundedUris = photoUris.take(MAX_PHOTOS)
+        val bitmaps = boundedUris.mapNotNull { decodeDownsampledBitmap(it) }
 
-            val firebaseReady = runCatching { FirebaseApp.getApps(appContext).isNotEmpty() }.getOrDefault(false)
-            if (!firebaseReady || bitmaps.isEmpty()) {
-                return@withContext deterministicFallback(
-                    photoCount = boundedUris.size,
-                    inspection = inspection,
-                    selectedZone = selectedZone,
-                    nowMs = nowMs,
-                    reason = if (!firebaseReady) {
-                        "Offline Estimator Preview (Firebase AI offline/unprovisioned)"
-                    } else {
-                        "Offline Estimator Preview (No readable image attached)"
-                    },
-                )
-            }
-
-            runCatching {
-                val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
-                    modelName = BuildConfig.GEMINI_MODEL,
-                    generationConfig = generationConfig {
-                        responseMimeType = "application/json"
-                    },
-                )
-                val prompt = buildPrompt(inspection, selectedZone, bitmaps.size)
-                val response = model.generateContent(
-                    content {
-                        bitmaps.forEach { image(it) }
-                        text(prompt)
-                    },
-                )
-                val rawJson = response.text.orEmpty().trim()
-                val parsed = json.decodeFromString<GeminiDefectPayload>(rawJson)
-                AiWalkaroundAnalysis(
-                    damageTags = parsed.damageTags.ifEmpty { listOf("${selectedZone.shortLabel}: Swirl Marks") },
-                    recommendedStage = parsed.recommendedStage.ifBlank { "2-Step Correction" },
-                    estimatedHours = parsed.estimatedHours.coerceIn(1.5, 32.0),
-                    clearcoatCaution = parsed.clearcoatCaution,
-                    customerCareNotes = parsed.customerCareNotes,
-                    sourceLabel = "Gemini 2.5 Flash (Firebase AI Logic)",
-                    analyzedEpochMs = nowMs,
-                )
-            }.getOrElse {
-                deterministicFallback(
-                    photoCount = boundedUris.size,
-                    inspection = inspection,
-                    selectedZone = selectedZone,
-                    nowMs = nowMs,
-                    reason = "Offline Estimator Preview (Network fallback)",
-                )
-            }
+        val firebaseReady = runCatching { FirebaseApp.getApps(appContext).isNotEmpty() }.getOrDefault(false)
+        if (!firebaseReady || bitmaps.isEmpty()) {
+            return@withContext deterministicFallback(
+                photoCount = boundedUris.size,
+                inspection = inspection,
+                selectedZone = selectedZone,
+                nowMs = nowMs,
+                reason = if (!firebaseReady) {
+                    "Offline Estimator Preview (Firebase AI offline/unprovisioned)"
+                } else {
+                    "Offline Estimator Preview (No readable image attached)"
+                },
+            )
         }
+
+        runCatching {
+            val model = Firebase.ai(backend = GenerativeBackend.googleAI()).generativeModel(
+                modelName = BuildConfig.GEMINI_MODEL,
+                generationConfig = generationConfig {
+                    responseMimeType = "application/json"
+                },
+            )
+            val prompt = buildPrompt(inspection, selectedZone, bitmaps.size)
+            val response = model.generateContent(
+                content {
+                    bitmaps.forEach { image(it) }
+                    text(prompt)
+                },
+            )
+            val rawJson = response.text.orEmpty().trim()
+            val parsed = json.decodeFromString<GeminiDefectPayload>(rawJson)
+            AiWalkaroundAnalysis(
+                damageTags = parsed.damageTags.ifEmpty { listOf("${selectedZone.shortLabel}: Swirl Marks") },
+                recommendedStage = parsed.recommendedStage.ifBlank { "2-Step Correction" },
+                estimatedHours = parsed.estimatedHours.coerceIn(1.5, 32.0),
+                clearcoatCaution = parsed.clearcoatCaution,
+                customerCareNotes = parsed.customerCareNotes,
+                sourceLabel = "Gemini 2.5 Flash (Firebase AI Logic)",
+                analyzedEpochMs = nowMs,
+            )
+        }.getOrElse {
+            deterministicFallback(
+                photoCount = boundedUris.size,
+                inspection = inspection,
+                selectedZone = selectedZone,
+                nowMs = nowMs,
+                reason = "Offline Estimator Preview (Network fallback)",
+            )
+        }
+    }
 
     private fun buildPrompt(
         inspection: VehicleInspection,
@@ -123,21 +122,20 @@ class FirebaseWalkaroundAiAnalyzer(
         """.trimIndent()
     }
 
-    private fun decodeDownsampledBitmap(uri: Uri): Bitmap? =
-        runCatching {
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            appContext.contentResolver.openInputStream(uri)?.use { stream ->
-                BitmapFactory.decodeStream(stream, null, bounds)
-            }
-            val maxDim = maxOf(bounds.outWidth, bounds.outHeight).coerceAtLeast(1)
-            val sampleSize = (maxDim / 1024).coerceAtLeast(1)
-            val decodeOpts = BitmapFactory.Options().apply {
-                inSampleSize = min(sampleSize, 8)
-            }
-            appContext.contentResolver.openInputStream(uri)?.use { stream ->
-                BitmapFactory.decodeStream(stream, null, decodeOpts)
-            }
-        }.getOrNull()
+    private fun decodeDownsampledBitmap(uri: Uri): Bitmap? = runCatching {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        appContext.contentResolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, bounds)
+        }
+        val maxDim = maxOf(bounds.outWidth, bounds.outHeight).coerceAtLeast(1)
+        val sampleSize = (maxDim / 1024).coerceAtLeast(1)
+        val decodeOpts = BitmapFactory.Options().apply {
+            inSampleSize = min(sampleSize, 8)
+        }
+        appContext.contentResolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, decodeOpts)
+        }
+    }.getOrNull()
 
     companion object {
         const val MAX_PHOTOS = 4

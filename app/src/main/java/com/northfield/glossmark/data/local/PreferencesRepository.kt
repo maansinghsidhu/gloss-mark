@@ -50,15 +50,13 @@ class PreferencesRepository(
         encodeDefaults = true
     }
 
-    val preferencesFlow: Flow<StudioPreferences> =
-        dataStore.data
-            .map { prefs -> prefs.toStudioPreferences() }
-            .flowOn(Dispatchers.IO)
+    val preferencesFlow: Flow<StudioPreferences> = dataStore.data
+        .map { prefs -> prefs.toStudioPreferences() }
+        .flowOn(Dispatchers.IO)
 
-    suspend fun getSnapshot(): StudioPreferences =
-        withContext(Dispatchers.IO) {
-            dataStore.data.first().toStudioPreferences()
-        }
+    suspend fun getSnapshot(): StudioPreferences = withContext(Dispatchers.IO) {
+        dataStore.data.first().toStudioPreferences()
+    }
 
     suspend fun setDepthUnit(unit: DepthUnit) {
         withContext(Dispatchers.IO) {

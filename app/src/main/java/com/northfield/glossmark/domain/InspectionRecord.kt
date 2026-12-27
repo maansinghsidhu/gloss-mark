@@ -35,43 +35,41 @@ data class VehicleInspection(
         return readings.values.map { it.depthMils }.average()
     }
 
-    fun thinZones(): List<VehicleZone> =
-        readings.values
-            .filter { PaintDepthMath.clearcoatStatus(it.depthMils) == ClearcoatStatus.THIN_ALERT }
-            .map { it.zone }
+    fun thinZones(): List<VehicleZone> = readings.values
+        .filter { PaintDepthMath.clearcoatStatus(it.depthMils) == ClearcoatStatus.THIN_ALERT }
+        .map { it.zone }
 
     companion object {
-        fun starterWalkaround(nowMs: Long = System.currentTimeMillis()): VehicleInspection =
-            VehicleInspection(
-                id = "walkaround-starter-1",
-                vehicleTitle = "2024 Porsche 911 Carrera",
-                bodyStyle = VehicleBodyStyle.SEDAN,
-                clientName = "Alex Rivera",
-                clientPhone = "",
-                vinOrPlate = "992-BLK",
-                readings = mapOf(
-                    VehicleZone.HOOD to PanelReading(VehicleZone.HOOD, 4.4, "Factory clearcoat", nowMs),
-                    VehicleZone.ROOF to PanelReading(VehicleZone.ROOF, 4.1, "", nowMs),
-                    VehicleZone.DOOR_FL to PanelReading(VehicleZone.DOOR_FL, 3.6, "Light prior polish", nowMs),
+        fun starterWalkaround(nowMs: Long = System.currentTimeMillis()): VehicleInspection = VehicleInspection(
+            id = "walkaround-starter-1",
+            vehicleTitle = "2024 Porsche 911 Carrera",
+            bodyStyle = VehicleBodyStyle.SEDAN,
+            clientName = "Alex Rivera",
+            clientPhone = "",
+            vinOrPlate = "992-BLK",
+            readings = mapOf(
+                VehicleZone.HOOD to PanelReading(VehicleZone.HOOD, 4.4, "Factory clearcoat", nowMs),
+                VehicleZone.ROOF to PanelReading(VehicleZone.ROOF, 4.1, "", nowMs),
+                VehicleZone.DOOR_FL to PanelReading(VehicleZone.DOOR_FL, 3.6, "Light prior polish", nowMs),
+            ),
+            defects = listOf(
+                DefectPin(
+                    id = "pin-init-1",
+                    zone = VehicleZone.HOOD,
+                    type = DefectType.SWIRL,
+                    normX = 0.52f,
+                    normY = 0.44f,
+                    note = "Wash marring under LED",
+                    timestampEpochMs = nowMs,
                 ),
-                defects = listOf(
-                    DefectPin(
-                        id = "pin-init-1",
-                        zone = VehicleZone.HOOD,
-                        type = DefectType.SWIRL,
-                        normX = 0.52f,
-                        normY = 0.44f,
-                        note = "Wash marring under LED",
-                        timestampEpochMs = nowMs,
-                    ),
-                ),
-                quoteConfig = QuoteConfig(
-                    tier = PackageTier.BETTER_TWO_STEP,
-                    hourlyRateUsd = 125.0,
-                    ceramicSku = CeramicSku.PRO_3YR,
-                ),
-                updatedEpochMs = nowMs,
-                createdEpochMs = nowMs,
-            )
+            ),
+            quoteConfig = QuoteConfig(
+                tier = PackageTier.BETTER_TWO_STEP,
+                hourlyRateUsd = 125.0,
+                ceramicSku = CeramicSku.PRO_3YR,
+            ),
+            updatedEpochMs = nowMs,
+            createdEpochMs = nowMs,
+        )
     }
 }

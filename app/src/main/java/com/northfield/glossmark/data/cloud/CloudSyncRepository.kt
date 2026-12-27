@@ -80,19 +80,17 @@ class FirebaseTenantCloudSyncRepository(
         }
     }
 
-    private fun tenantAuthOrNull(): FirebaseAuth? =
-        runCatching {
-            val app = FirebaseApp.getInstance()
-            FirebaseAuth.getInstance(app).apply {
-                setTenantId(BuildConfig.FIREBASE_TENANT_ID)
-            }
-        }.getOrNull()
+    private fun tenantAuthOrNull(): FirebaseAuth? = runCatching {
+        val app = FirebaseApp.getInstance()
+        FirebaseAuth.getInstance(app).apply {
+            setTenantId(BuildConfig.FIREBASE_TENANT_ID)
+        }
+    }.getOrNull()
 
-    private fun namedFirestoreOrNull(): FirebaseFirestore? =
-        runCatching {
-            val app = FirebaseApp.getInstance()
-            FirebaseFirestore.getInstance(app, BuildConfig.FIRESTORE_DATABASE_ID)
-        }.getOrNull()
+    private fun namedFirestoreOrNull(): FirebaseFirestore? = runCatching {
+        val app = FirebaseApp.getInstance()
+        FirebaseFirestore.getInstance(app, BuildConfig.FIRESTORE_DATABASE_ID)
+    }.getOrNull()
 
     override suspend fun signInWithGoogle(activity: Activity) {
         val auth = tenantAuthOrNull()

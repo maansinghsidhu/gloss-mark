@@ -231,6 +231,8 @@ class PlayBillingRepository(
     }
 
     override fun setDebugPreviewOverride(enabled: Boolean) {
+        previewOverride = enabled
+        recomputeEntitlement()
         scope.launch {
             preferencesRepository.setProPreviewEnabled(enabled)
         }

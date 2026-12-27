@@ -16,25 +16,23 @@ class InspectionRepository(
         encodeDefaults = true
     }
 
-    val inspections: Flow<List<VehicleInspection>> =
-        dao.observeAll().map { entities ->
-            entities.mapNotNull { entity ->
-                runCatching { json.decodeFromString<VehicleInspection>(entity.payloadJson) }.getOrNull()
-            }
+    val inspections: Flow<List<VehicleInspection>> = dao.observeAll().map { entities ->
+        entities.mapNotNull { entity ->
+            runCatching { json.decodeFromString<VehicleInspection>(entity.payloadJson) }.getOrNull()
         }
+    }
 
-    suspend fun ensureStarterSeeded(): VehicleInspection =
-        withContext(Dispatchers.IO) {
-            if (dao.count() == 0) {
-                val starter = VehicleInspection.starterWalkaround()
-                dao.upsert(starter.toEntity())
-                starter
-            } else {
-                val existing = dao.getById(VehicleInspection.starterWalkaround().id)
-                existing?.let { runCatching { json.decodeFromString<VehicleInspection>(it.payloadJson) }.getOrNull() }
-                    ?: VehicleInspection.starterWalkaround()
-            }
+    suspend fun ensureStarterSeeded(): VehicleInspection = withContext(Dispatchers.IO) {
+        if (dao.count() == 0) {
+            val starter = VehicleInspection.starterWalkaround()
+            dao.upsert(starter.toEntity())
+            starter
+        } else {
+            val existing = dao.getById(VehicleInspection.starterWalkaround().id)
+            existing?.let { runCatching { json.decodeFromString<VehicleInspection>(it.payloadJson) }.getOrNull() }
+                ?: VehicleInspection.starterWalkaround()
         }
+    }
 
     suspend fun saveInspection(inspection: VehicleInspection) {
         withContext(Dispatchers.IO) {
@@ -54,14 +52,13 @@ class InspectionRepository(
         }
     }
 
-    private fun VehicleInspection.toEntity(): InspectionEntity =
-        InspectionEntity(
-            id = id,
-            vehicleTitle = vehicleTitle,
-            bodyStyle = bodyStyle.name,
-            clientName = clientName,
-            payloadJson = json.encodeToString(this),
-            updatedEpochMs = updatedEpochMs,
-            createdEpochMs = createdEpochMs,
-        )
+    private fun VehicleInspection.toEntity(): InspectionEntity = InspectionEntity(
+        id = id,
+        vehicleTitle = vehicleTitle,
+        bodyStyle = bodyStyle.name,
+        clientName = clientName,
+        payloadJson = json.encodeToString(this),
+        updatedEpochMs = updatedEpochMs,
+        createdEpochMs = createdEpochMs,
+    )
 }

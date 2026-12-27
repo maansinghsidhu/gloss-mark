@@ -63,8 +63,7 @@ private data class ZoneHitBox(
     val right: Float,
     val bottom: Float,
 ) {
-    fun toRect(width: Float, height: Float): Rect =
-        Rect(left * width, top * height, right * width, bottom * height)
+    fun toRect(width: Float, height: Float): Rect = Rect(left * width, top * height, right * width, bottom * height)
 }
 
 private data class SilhouettePalette(
@@ -76,72 +75,70 @@ private data class SilhouettePalette(
     val outline: Color,
 )
 
-private fun zoneLayoutFor(bodyStyle: VehicleBodyStyle): List<ZoneHitBox> =
-    when (bodyStyle) {
-        VehicleBodyStyle.SEDAN -> listOf(
-            ZoneHitBox(VehicleZone.FRONT_BUMPER, 0.23f, 0.04f, 0.77f, 0.13f),
-            ZoneHitBox(VehicleZone.HOOD, 0.24f, 0.14f, 0.76f, 0.34f),
-            ZoneHitBox(VehicleZone.GLASS_TRIM, 0.27f, 0.35f, 0.73f, 0.44f),
-            ZoneHitBox(VehicleZone.ROOF, 0.28f, 0.45f, 0.72f, 0.67f),
-            ZoneHitBox(VehicleZone.TRUNK, 0.25f, 0.68f, 0.75f, 0.85f),
-            ZoneHitBox(VehicleZone.REAR_BUMPER, 0.23f, 0.86f, 0.77f, 0.95f),
-            ZoneHitBox(VehicleZone.FENDER_FL, 0.11f, 0.14f, 0.23f, 0.34f),
-            ZoneHitBox(VehicleZone.FENDER_FR, 0.77f, 0.14f, 0.89f, 0.34f),
-            ZoneHitBox(VehicleZone.DOOR_FL, 0.11f, 0.35f, 0.26f, 0.52f),
-            ZoneHitBox(VehicleZone.DOOR_FR, 0.74f, 0.35f, 0.89f, 0.52f),
-            ZoneHitBox(VehicleZone.DOOR_RL, 0.11f, 0.53f, 0.26f, 0.68f),
-            ZoneHitBox(VehicleZone.DOOR_RR, 0.74f, 0.53f, 0.89f, 0.68f),
-            ZoneHitBox(VehicleZone.QUARTER_RL, 0.11f, 0.69f, 0.24f, 0.85f),
-            ZoneHitBox(VehicleZone.QUARTER_RR, 0.76f, 0.69f, 0.89f, 0.85f),
-            ZoneHitBox(VehicleZone.ROCKER_L, 0.03f, 0.30f, 0.10f, 0.72f),
-            ZoneHitBox(VehicleZone.ROCKER_R, 0.90f, 0.30f, 0.97f, 0.72f),
-        )
-        VehicleBodyStyle.SUV -> listOf(
-            ZoneHitBox(VehicleZone.FRONT_BUMPER, 0.22f, 0.04f, 0.78f, 0.13f),
-            ZoneHitBox(VehicleZone.HOOD, 0.24f, 0.14f, 0.76f, 0.31f),
-            ZoneHitBox(VehicleZone.GLASS_TRIM, 0.26f, 0.32f, 0.74f, 0.41f),
-            ZoneHitBox(VehicleZone.ROOF, 0.26f, 0.42f, 0.74f, 0.75f),
-            ZoneHitBox(VehicleZone.TRUNK, 0.25f, 0.76f, 0.75f, 0.86f),
-            ZoneHitBox(VehicleZone.REAR_BUMPER, 0.22f, 0.87f, 0.78f, 0.96f),
-            ZoneHitBox(VehicleZone.FENDER_FL, 0.10f, 0.14f, 0.23f, 0.31f),
-            ZoneHitBox(VehicleZone.FENDER_FR, 0.77f, 0.14f, 0.90f, 0.31f),
-            ZoneHitBox(VehicleZone.DOOR_FL, 0.10f, 0.32f, 0.25f, 0.51f),
-            ZoneHitBox(VehicleZone.DOOR_FR, 0.75f, 0.32f, 0.90f, 0.51f),
-            ZoneHitBox(VehicleZone.DOOR_RL, 0.10f, 0.52f, 0.25f, 0.70f),
-            ZoneHitBox(VehicleZone.DOOR_RR, 0.75f, 0.52f, 0.90f, 0.70f),
-            ZoneHitBox(VehicleZone.QUARTER_RL, 0.10f, 0.71f, 0.24f, 0.86f),
-            ZoneHitBox(VehicleZone.QUARTER_RR, 0.76f, 0.71f, 0.90f, 0.86f),
-            ZoneHitBox(VehicleZone.ROCKER_L, 0.02f, 0.28f, 0.09f, 0.74f),
-            ZoneHitBox(VehicleZone.ROCKER_R, 0.91f, 0.28f, 0.98f, 0.74f),
-        )
-        VehicleBodyStyle.TRUCK -> listOf(
-            ZoneHitBox(VehicleZone.FRONT_BUMPER, 0.22f, 0.04f, 0.78f, 0.12f),
-            ZoneHitBox(VehicleZone.HOOD, 0.24f, 0.13f, 0.76f, 0.30f),
-            ZoneHitBox(VehicleZone.GLASS_TRIM, 0.26f, 0.31f, 0.74f, 0.39f),
-            ZoneHitBox(VehicleZone.ROOF, 0.26f, 0.40f, 0.74f, 0.57f),
-            ZoneHitBox(VehicleZone.TRUNK, 0.25f, 0.59f, 0.75f, 0.86f),
-            ZoneHitBox(VehicleZone.REAR_BUMPER, 0.22f, 0.87f, 0.78f, 0.96f),
-            ZoneHitBox(VehicleZone.FENDER_FL, 0.10f, 0.13f, 0.23f, 0.30f),
-            ZoneHitBox(VehicleZone.FENDER_FR, 0.77f, 0.13f, 0.90f, 0.30f),
-            ZoneHitBox(VehicleZone.DOOR_FL, 0.10f, 0.31f, 0.25f, 0.45f),
-            ZoneHitBox(VehicleZone.DOOR_FR, 0.75f, 0.31f, 0.90f, 0.45f),
-            ZoneHitBox(VehicleZone.DOOR_RL, 0.10f, 0.46f, 0.25f, 0.58f),
-            ZoneHitBox(VehicleZone.DOOR_RR, 0.75f, 0.46f, 0.90f, 0.58f),
-            ZoneHitBox(VehicleZone.QUARTER_RL, 0.10f, 0.59f, 0.24f, 0.86f),
-            ZoneHitBox(VehicleZone.QUARTER_RR, 0.76f, 0.59f, 0.90f, 0.86f),
-            ZoneHitBox(VehicleZone.ROCKER_L, 0.02f, 0.28f, 0.09f, 0.76f),
-            ZoneHitBox(VehicleZone.ROCKER_R, 0.91f, 0.28f, 0.98f, 0.76f),
-        )
-    }
+private fun zoneLayoutFor(bodyStyle: VehicleBodyStyle): List<ZoneHitBox> = when (bodyStyle) {
+    VehicleBodyStyle.SEDAN -> listOf(
+        ZoneHitBox(VehicleZone.FRONT_BUMPER, 0.23f, 0.04f, 0.77f, 0.13f),
+        ZoneHitBox(VehicleZone.HOOD, 0.24f, 0.14f, 0.76f, 0.34f),
+        ZoneHitBox(VehicleZone.GLASS_TRIM, 0.27f, 0.35f, 0.73f, 0.44f),
+        ZoneHitBox(VehicleZone.ROOF, 0.28f, 0.45f, 0.72f, 0.67f),
+        ZoneHitBox(VehicleZone.TRUNK, 0.25f, 0.68f, 0.75f, 0.85f),
+        ZoneHitBox(VehicleZone.REAR_BUMPER, 0.23f, 0.86f, 0.77f, 0.95f),
+        ZoneHitBox(VehicleZone.FENDER_FL, 0.11f, 0.14f, 0.23f, 0.34f),
+        ZoneHitBox(VehicleZone.FENDER_FR, 0.77f, 0.14f, 0.89f, 0.34f),
+        ZoneHitBox(VehicleZone.DOOR_FL, 0.11f, 0.35f, 0.26f, 0.52f),
+        ZoneHitBox(VehicleZone.DOOR_FR, 0.74f, 0.35f, 0.89f, 0.52f),
+        ZoneHitBox(VehicleZone.DOOR_RL, 0.11f, 0.53f, 0.26f, 0.68f),
+        ZoneHitBox(VehicleZone.DOOR_RR, 0.74f, 0.53f, 0.89f, 0.68f),
+        ZoneHitBox(VehicleZone.QUARTER_RL, 0.11f, 0.69f, 0.24f, 0.85f),
+        ZoneHitBox(VehicleZone.QUARTER_RR, 0.76f, 0.69f, 0.89f, 0.85f),
+        ZoneHitBox(VehicleZone.ROCKER_L, 0.03f, 0.30f, 0.10f, 0.72f),
+        ZoneHitBox(VehicleZone.ROCKER_R, 0.90f, 0.30f, 0.97f, 0.72f),
+    )
+    VehicleBodyStyle.SUV -> listOf(
+        ZoneHitBox(VehicleZone.FRONT_BUMPER, 0.22f, 0.04f, 0.78f, 0.13f),
+        ZoneHitBox(VehicleZone.HOOD, 0.24f, 0.14f, 0.76f, 0.31f),
+        ZoneHitBox(VehicleZone.GLASS_TRIM, 0.26f, 0.32f, 0.74f, 0.41f),
+        ZoneHitBox(VehicleZone.ROOF, 0.26f, 0.42f, 0.74f, 0.75f),
+        ZoneHitBox(VehicleZone.TRUNK, 0.25f, 0.76f, 0.75f, 0.86f),
+        ZoneHitBox(VehicleZone.REAR_BUMPER, 0.22f, 0.87f, 0.78f, 0.96f),
+        ZoneHitBox(VehicleZone.FENDER_FL, 0.10f, 0.14f, 0.23f, 0.31f),
+        ZoneHitBox(VehicleZone.FENDER_FR, 0.77f, 0.14f, 0.90f, 0.31f),
+        ZoneHitBox(VehicleZone.DOOR_FL, 0.10f, 0.32f, 0.25f, 0.51f),
+        ZoneHitBox(VehicleZone.DOOR_FR, 0.75f, 0.32f, 0.90f, 0.51f),
+        ZoneHitBox(VehicleZone.DOOR_RL, 0.10f, 0.52f, 0.25f, 0.70f),
+        ZoneHitBox(VehicleZone.DOOR_RR, 0.75f, 0.52f, 0.90f, 0.70f),
+        ZoneHitBox(VehicleZone.QUARTER_RL, 0.10f, 0.71f, 0.24f, 0.86f),
+        ZoneHitBox(VehicleZone.QUARTER_RR, 0.76f, 0.71f, 0.90f, 0.86f),
+        ZoneHitBox(VehicleZone.ROCKER_L, 0.02f, 0.28f, 0.09f, 0.74f),
+        ZoneHitBox(VehicleZone.ROCKER_R, 0.91f, 0.28f, 0.98f, 0.74f),
+    )
+    VehicleBodyStyle.TRUCK -> listOf(
+        ZoneHitBox(VehicleZone.FRONT_BUMPER, 0.22f, 0.04f, 0.78f, 0.12f),
+        ZoneHitBox(VehicleZone.HOOD, 0.24f, 0.13f, 0.76f, 0.30f),
+        ZoneHitBox(VehicleZone.GLASS_TRIM, 0.26f, 0.31f, 0.74f, 0.39f),
+        ZoneHitBox(VehicleZone.ROOF, 0.26f, 0.40f, 0.74f, 0.57f),
+        ZoneHitBox(VehicleZone.TRUNK, 0.25f, 0.59f, 0.75f, 0.86f),
+        ZoneHitBox(VehicleZone.REAR_BUMPER, 0.22f, 0.87f, 0.78f, 0.96f),
+        ZoneHitBox(VehicleZone.FENDER_FL, 0.10f, 0.13f, 0.23f, 0.30f),
+        ZoneHitBox(VehicleZone.FENDER_FR, 0.77f, 0.13f, 0.90f, 0.30f),
+        ZoneHitBox(VehicleZone.DOOR_FL, 0.10f, 0.31f, 0.25f, 0.45f),
+        ZoneHitBox(VehicleZone.DOOR_FR, 0.75f, 0.31f, 0.90f, 0.45f),
+        ZoneHitBox(VehicleZone.DOOR_RL, 0.10f, 0.46f, 0.25f, 0.58f),
+        ZoneHitBox(VehicleZone.DOOR_RR, 0.75f, 0.46f, 0.90f, 0.58f),
+        ZoneHitBox(VehicleZone.QUARTER_RL, 0.10f, 0.59f, 0.24f, 0.86f),
+        ZoneHitBox(VehicleZone.QUARTER_RR, 0.76f, 0.59f, 0.90f, 0.86f),
+        ZoneHitBox(VehicleZone.ROCKER_L, 0.02f, 0.28f, 0.09f, 0.76f),
+        ZoneHitBox(VehicleZone.ROCKER_R, 0.91f, 0.28f, 0.98f, 0.76f),
+    )
+}
 
-fun defectPinColor(type: DefectType): Color =
-    when (type) {
-        DefectType.SWIRL -> Color(0xFF00C2FF)
-        DefectType.RIDS -> Color(0xFFFF5E3A)
-        DefectType.CHIP -> Color(0xFFFFB020)
-        DefectType.OXIDATION -> Color(0xFFD977FF)
-        DefectType.OVERSPRAY -> Color(0xFF2CE69B)
-    }
+fun defectPinColor(type: DefectType): Color = when (type) {
+    DefectType.SWIRL -> Color(0xFF00C2FF)
+    DefectType.RIDS -> Color(0xFFFF5E3A)
+    DefectType.CHIP -> Color(0xFFFFB020)
+    DefectType.OXIDATION -> Color(0xFFD977FF)
+    DefectType.OVERSPRAY -> Color(0xFF2CE69B)
+}
 
 @Composable
 fun VehicleSilhouetteCanvas(

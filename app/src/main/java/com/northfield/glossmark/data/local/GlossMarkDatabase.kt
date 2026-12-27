@@ -17,13 +17,12 @@ abstract class GlossMarkDatabase : RoomDatabase() {
         @Volatile
         private var instance: GlossMarkDatabase? = null
 
-        fun getInstance(context: Context): GlossMarkDatabase =
-            instance ?: synchronized(this) {
-                instance ?: Room.databaseBuilder(
-                    context.applicationContext,
-                    GlossMarkDatabase::class.java,
-                    "glossmark.db",
-                ).build().also { instance = it }
-            }
+        fun getInstance(context: Context): GlossMarkDatabase = instance ?: synchronized(this) {
+            instance ?: Room.databaseBuilder(
+                context.applicationContext,
+                GlossMarkDatabase::class.java,
+                "glossmark.db",
+            ).build().also { instance = it }
+        }
     }
 }

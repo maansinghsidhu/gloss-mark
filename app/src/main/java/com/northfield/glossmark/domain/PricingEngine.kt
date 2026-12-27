@@ -77,12 +77,11 @@ data class LaborRateMatrix(
     val suvRateUsd: Double = 140.0,
     val truckRateUsd: Double = 155.0,
 ) {
-    fun rateFor(bodyStyle: VehicleBodyStyle): Double =
-        when (bodyStyle) {
-            VehicleBodyStyle.SEDAN -> sedanRateUsd
-            VehicleBodyStyle.SUV -> suvRateUsd
-            VehicleBodyStyle.TRUCK -> truckRateUsd
-        }
+    fun rateFor(bodyStyle: VehicleBodyStyle): Double = when (bodyStyle) {
+        VehicleBodyStyle.SEDAN -> sedanRateUsd
+        VehicleBodyStyle.SUV -> suvRateUsd
+        VehicleBodyStyle.TRUCK -> truckRateUsd
+    }
 }
 
 data class QuoteBreakdown(

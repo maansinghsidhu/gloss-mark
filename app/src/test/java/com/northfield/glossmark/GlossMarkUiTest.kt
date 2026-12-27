@@ -28,13 +28,14 @@ class GlossMarkUiTest {
         repeat(13) {
             composeRule.onNodeWithTag("micrometer_step_down").performScrollTo().performClick()
         }
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag("thin_clearcoat_alert").performScrollTo().assertIsDisplayed()
     }
 
     @Test
     fun quoteCsvPreviewAndProPdfPreviewFlowWorks() {
         composeRule.onNodeWithTag("rail_open_quote").performClick()
-        composeRule.onNodeWithTag("quote_total_text").assertIsDisplayed()
+        composeRule.onNodeWithTag("quote_total_text").performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithTag("export_csv_button").performScrollTo().performClick()
         composeRule.onNodeWithTag("csv_preview_content").assertIsDisplayed()

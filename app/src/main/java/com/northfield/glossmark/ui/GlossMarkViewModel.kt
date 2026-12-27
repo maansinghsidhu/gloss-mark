@@ -123,6 +123,9 @@ class GlossMarkViewModel(
     private val signatureStrokesFlow = MutableStateFlow<List<SignatureStroke>>(emptyList())
     private val csvPreviewFlow = MutableStateFlow<String?>(null)
     private val snackbarFlow = MutableStateFlow<String?>(null)
+    private val localEditsFlow = MutableStateFlow<Map<String, VehicleInspection>>(emptyMap())
+    private val localActiveIdFlow = MutableStateFlow<String?>(null)
+    private val localProPreviewFlow = MutableStateFlow<Boolean?>(null)
 
     private val _uiState = MutableStateFlow(GlossMarkUiState())
     val uiState: StateFlow<GlossMarkUiState> = _uiState.asStateFlow()
@@ -152,9 +155,22 @@ class GlossMarkViewModel(
             ) { pinDrop, photos, aiBusy, strokes, csvPreview ->
                 AuxStateTuple(pinDrop, photos, aiBusy, strokes, csvPreview)
             }
-            combine(baseFlow, uiAuxFlow, snackbarFlow) { base, aux, snackbar ->
-                val list = base.inspections.ifEmpty { listOf(VehicleInspection.starterWalkaround()) }
-                val active = list.firstOrNull { it.id == base.prefs.lastActiveInspectionId } ?: list.first()
+            val localOverlayFlow = combine(localEditsFlow, localActiveIdFlow, localProPreviewFlow, snackbarFlow) { a, b, c, d ->
+                LocalOverlayTuple(a, b, c, d)
+            }
+            combine(baseFlow, uiAuxFlow, localOverlayFlow) { base, aux, overlay ->
+                val mergedMap = LinkedHashMap<String, VehicleInspection>()
+                base.inspections.forEach { mergedMap[it.id] = it }
+                overlay.edits.forEach { (id, local) ->
+                    val existing = mergedMap[id]
+                    if (existing == null || local.updatedEpochMs >= existing.updatedEpochMs) {
+                        mergedMap[id] = local
+                    }
+                }
+                val list = mergedMap.values.toList().ifEmpty { listOf(VehicleInspection.starterWalkaround()) }
+                val activeId = overlay.activeId ?: base.prefs.lastActiveInspectionId
+                val active = list.firstOrNull { it.id == activeId } ?: list.first()
+                val effectivePrefs = overlay.proPreview?.let { base.prefs.copy(proPreviewEnabled = it) } ?: base.prefs
                 GlossMarkUiState(
                     isLoading = false,
                     inspections = list,
@@ -162,30 +178,47 @@ class GlossMarkViewModel(
                     selectedZone = base.zone,
                     pinDropType = aux.pinDrop,
                     quoteBreakdown = PricingEngine.calculateQuote(active),
-                    preferences = base.prefs,
+                    preferences = effectivePrefs,
                     entitlement = base.entitlement,
                     cloudAccount = base.cloud,
                     aiAnalyzing = aux.aiBusy,
                     capturedPhotoUris = aux.photos,
                     signatureStrokes = aux.strokes,
                     csvPreviewText = aux.csvPreview,
-                    snackbarMessage = snackbar,
+                    snackbarMessage = overlay.snackbar,
                 )
             }.collect { _uiState.value = it }
         }
     }
 
     fun onAction(action: GlossMarkAction) {
+        if (handleWalkaroundAction(action)) return
+        if (handleQuoteAction(action)) return
+        handleAccountAndPrefsAction(action)
+    }
+
+    private fun handleWalkaroundAction(action: GlossMarkAction): Boolean {
         when (action) {
             is GlossMarkAction.SelectZone -> handleSelectZone(action)
             is GlossMarkAction.SetPinDropMode -> pinDropTypeFlow.value = action.type
             is GlossMarkAction.AddPin -> addDefectPin(action.zone ?: selectedZoneFlow.value, action.type, action.normX, action.normY)
             is GlossMarkAction.RemovePin -> removeDefectPin(action.pinId)
             is GlossMarkAction.UpdateDepth -> updateDepth(action.depthMils)
-            GlossMarkAction.ToggleDepthUnit -> toggleDepthUnit()
-            is GlossMarkAction.SetThemeMode -> viewModelScope.launch { preferencesRepository.setThemeMode(action.mode) }
-            is GlossMarkAction.SetDynamicColor -> viewModelScope.launch { preferencesRepository.setDynamicColor(action.enabled) }
             is GlossMarkAction.UpdateVehicle -> updateVehicleMetadata(action)
+            is GlossMarkAction.CreateWalkaround -> createWalkaround(action.title, action.style, action.client)
+            is GlossMarkAction.SelectWalkaround -> selectWalkaround(action.id)
+            is GlossMarkAction.DeleteWalkaround -> deleteWalkaround(action.id)
+            is GlossMarkAction.SetPhotos -> capturedPhotosFlow.value = action.uris.take(4)
+            is GlossMarkAction.AddPhoto -> capturedPhotosFlow.update { (it + action.uri).distinct().take(4) }
+            GlossMarkAction.RunAiAnalysis -> runAiDefectAnalysis()
+            is GlossMarkAction.ApplyAiToQuote -> applyAiToQuote(action.analysis)
+            else -> return false
+        }
+        return true
+    }
+
+    private fun handleQuoteAction(action: GlossMarkAction): Boolean {
+        when (action) {
             is GlossMarkAction.SelectTier -> updateQuoteConfig {
                 it.copy(tier = action.tier, ceramicSku = action.tier.defaultSku, correctionHoursOverride = null)
             }
@@ -201,17 +234,20 @@ class GlossMarkViewModel(
                 val next = config.selectedAddOns.toMutableSet().apply { if (!add(action.addOn)) remove(action.addOn) }
                 config.copy(selectedAddOns = next)
             }
-            is GlossMarkAction.CreateWalkaround -> createWalkaround(action.title, action.style, action.client)
-            is GlossMarkAction.SelectWalkaround -> selectWalkaround(action.id)
-            is GlossMarkAction.DeleteWalkaround -> deleteWalkaround(action.id)
-            is GlossMarkAction.SetPhotos -> capturedPhotosFlow.value = action.uris.take(4)
-            is GlossMarkAction.AddPhoto -> capturedPhotosFlow.update { (it + action.uri).distinct().take(4) }
-            GlossMarkAction.RunAiAnalysis -> runAiDefectAnalysis()
-            is GlossMarkAction.ApplyAiToQuote -> applyAiToQuote(action.analysis)
             GlossMarkAction.OpenCsvPreview -> openCsvPreview()
             GlossMarkAction.CloseCsvPreview -> csvPreviewFlow.value = null
             is GlossMarkAction.AddSignatureStroke -> signatureStrokesFlow.update { it + action.stroke }
             GlossMarkAction.ClearSignature -> signatureStrokesFlow.value = emptyList()
+            else -> return false
+        }
+        return true
+    }
+
+    private fun handleAccountAndPrefsAction(action: GlossMarkAction) {
+        when (action) {
+            GlossMarkAction.ToggleDepthUnit -> toggleDepthUnit()
+            is GlossMarkAction.SetThemeMode -> viewModelScope.launch { preferencesRepository.setThemeMode(action.mode) }
+            is GlossMarkAction.SetDynamicColor -> viewModelScope.launch { preferencesRepository.setDynamicColor(action.enabled) }
             is GlossMarkAction.ImportBackup -> importBackupJson(action.rawJson)
             is GlossMarkAction.SaveShopProfile -> viewModelScope.launch {
                 preferencesRepository.updateShopProfile(action.shopName, action.techName, action.hourlyRateUsd)
@@ -223,7 +259,10 @@ class GlossMarkViewModel(
             }
             is GlossMarkAction.LaunchPurchase -> billingRepository.launchPurchase(action.activity, action.plan)
             GlossMarkAction.RestorePurchases -> billingRepository.restorePurchases()
-            is GlossMarkAction.SetProPreview -> billingRepository.setDebugPreviewOverride(action.enabled)
+            is GlossMarkAction.SetProPreview -> {
+                localProPreviewFlow.value = action.enabled
+                billingRepository.setDebugPreviewOverride(action.enabled)
+            }
             is GlossMarkAction.SignInGoogle -> viewModelScope.launch { cloudSyncRepository.signInWithGoogle(action.activity) }
             GlossMarkAction.SignOutGoogle -> viewModelScope.launch { cloudSyncRepository.signOut() }
             GlossMarkAction.SyncCloud -> viewModelScope.launch { cloudSyncRepository.syncNow() }
@@ -233,6 +272,7 @@ class GlossMarkViewModel(
                 billingRepository.clearStatusMessage()
                 cloudSyncRepository.clearStatusMessage()
             }
+            else -> Unit
         }
     }
 
@@ -339,14 +379,11 @@ class GlossMarkViewModel(
             updatedEpochMs = now,
             createdEpochMs = now,
         )
-        viewModelScope.launch {
-            inspectionRepository.saveInspection(created)
-            preferencesRepository.setLastActiveInspectionId(created.id)
-            ShortcutSyncManager.updateLastOpenQuoteShortcut(appContext, created.id, created.vehicleTitle)
-        }
+        persistActive(created)
     }
 
     private fun selectWalkaround(id: String) {
+        localActiveIdFlow.value = id
         viewModelScope.launch {
             preferencesRepository.setLastActiveInspectionId(id)
             _uiState.value.inspections.firstOrNull { it.id == id }?.let {
@@ -356,13 +393,16 @@ class GlossMarkViewModel(
     }
 
     private fun deleteWalkaround(id: String) {
+        localEditsFlow.update { it - id }
         viewModelScope.launch {
             inspectionRepository.deleteInspection(id)
             val remaining = _uiState.value.inspections.filterNot { it.id == id }
             if (remaining.isEmpty()) {
                 val starter = inspectionRepository.ensureStarterSeeded()
+                localActiveIdFlow.value = starter.id
                 preferencesRepository.setLastActiveInspectionId(starter.id)
             } else if (_uiState.value.activeInspection.id == id) {
+                localActiveIdFlow.value = remaining.first().id
                 preferencesRepository.setLastActiveInspectionId(remaining.first().id)
             }
             snackbarFlow.value = "Removed walkaround from history."
@@ -376,7 +416,7 @@ class GlossMarkViewModel(
         viewModelScope.launch {
             val result = aiAnalyzer.analyzePhotos(state.capturedPhotoUris, state.activeInspection, state.selectedZone)
             val updated = state.activeInspection.copy(aiAnalysis = result, updatedEpochMs = System.currentTimeMillis())
-            inspectionRepository.saveInspection(updated)
+            persistActive(updated)
             aiAnalyzingFlow.value = false
         }
     }
@@ -406,8 +446,14 @@ class GlossMarkViewModel(
         viewModelScope.launch {
             ExportImportCodec.decodeBackup(rawJson)
                 .onSuccess { imported ->
+                    localEditsFlow.update { current ->
+                        current + imported.associateBy { it.id }
+                    }
                     inspectionRepository.saveAll(imported)
-                    imported.firstOrNull()?.let { preferencesRepository.setLastActiveInspectionId(it.id) }
+                    imported.firstOrNull()?.let {
+                        localActiveIdFlow.value = it.id
+                        preferencesRepository.setLastActiveInspectionId(it.id)
+                    }
                     snackbarFlow.value = "Imported ${imported.size} walkaround(s)."
                 }
                 .onFailure { snackbarFlow.value = it.message ?: "Backup import failed." }
@@ -415,6 +461,8 @@ class GlossMarkViewModel(
     }
 
     private fun persistActive(updated: VehicleInspection) {
+        localEditsFlow.update { it + (updated.id to updated) }
+        localActiveIdFlow.value = updated.id
         viewModelScope.launch {
             inspectionRepository.saveInspection(updated)
             preferencesRepository.setLastActiveInspectionId(updated.id)
@@ -438,16 +486,22 @@ class GlossMarkViewModel(
         val csvPreview: String?,
     )
 
+    private data class LocalOverlayTuple(
+        val edits: Map<String, VehicleInspection>,
+        val activeId: String?,
+        val proPreview: Boolean?,
+        val snackbar: String?,
+    )
+
     class Factory(private val app: GlossMarkApplication) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            GlossMarkViewModel(
-                appContext = app,
-                inspectionRepository = app.inspectionRepository,
-                preferencesRepository = app.preferencesRepository,
-                billingRepository = app.billingRepository,
-                aiAnalyzer = app.aiAnalyzer,
-                cloudSyncRepository = app.cloudSyncRepository,
-            ) as T
+        override fun <T : ViewModel> create(modelClass: Class<T>): T = GlossMarkViewModel(
+            appContext = app,
+            inspectionRepository = app.inspectionRepository,
+            preferencesRepository = app.preferencesRepository,
+            billingRepository = app.billingRepository,
+            aiAnalyzer = app.aiAnalyzer,
+            cloudSyncRepository = app.cloudSyncRepository,
+        ) as T
     }
 }

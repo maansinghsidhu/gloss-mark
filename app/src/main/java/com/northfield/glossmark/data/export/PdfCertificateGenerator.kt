@@ -34,49 +34,47 @@ object PdfCertificateGenerator {
         breakdown: QuoteBreakdown,
         preferences: StudioPreferences,
         signatureStrokes: List<SignatureStroke>,
-    ): android.net.Uri =
-        withContext(Dispatchers.IO) {
-            val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
-            val safeName = inspection.vehicleTitle
-                .lowercase(Locale.US)
-                .replace(Regex("[^a-z0-9]+"), "-")
-                .trim('-')
-                .ifBlank { "vehicle" }
-            val outFile = File(exportDir, "glossmark-certificate-$safeName.pdf")
+    ): android.net.Uri = withContext(Dispatchers.IO) {
+        val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
+        val safeName = inspection.vehicleTitle
+            .lowercase(Locale.US)
+            .replace(Regex("[^a-z0-9]+"), "-")
+            .trim('-')
+            .ifBlank { "vehicle" }
+        val outFile = File(exportDir, "glossmark-certificate-$safeName.pdf")
 
-            val document = PdfDocument()
-            val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create()
-            val page = document.startPage(pageInfo)
-            drawCertificate(page.canvas, inspection, breakdown, preferences, signatureStrokes)
-            document.finishPage(page)
+        val document = PdfDocument()
+        val pageInfo = PdfDocument.PageInfo.Builder(595, 842, 1).create()
+        val page = document.startPage(pageInfo)
+        drawCertificate(page.canvas, inspection, breakdown, preferences, signatureStrokes)
+        document.finishPage(page)
 
-            FileOutputStream(outFile).use { stream ->
-                document.writeTo(stream)
-            }
-            document.close()
-
-            FileProvider.getUriForFile(
-                context,
-                "${context.packageName}.fileprovider",
-                outFile,
-            )
+        FileOutputStream(outFile).use { stream ->
+            document.writeTo(stream)
         }
+        document.close()
+
+        FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            outFile,
+        )
+    }
 
     suspend fun writeCsvToCacheAndGetUri(
         context: Context,
         fileName: String,
         csvContent: String,
-    ): android.net.Uri =
-        withContext(Dispatchers.IO) {
-            val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
-            val outFile = File(exportDir, fileName)
-            outFile.writeText(csvContent, Charsets.UTF_8)
-            FileProvider.getUriForFile(
-                context,
-                "${context.packageName}.fileprovider",
-                outFile,
-            )
-        }
+    ): android.net.Uri = withContext(Dispatchers.IO) {
+        val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
+        val outFile = File(exportDir, fileName)
+        outFile.writeText(csvContent, Charsets.UTF_8)
+        FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            outFile,
+        )
+    }
 
     private fun drawCertificate(
         canvas: Canvas,
